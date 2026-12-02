@@ -1,5 +1,5 @@
 <?php
-
+use App\Http\Controllers\KataSandiController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MenuController;
 use Illuminate\Support\Facades\Route;
@@ -30,6 +30,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/menu', [MenuController::class, 'store'])->name('owner.menu.store');
         Route::put('/menu/{menu}', [MenuController::class, 'update'])->name('owner.menu.update');
         Route::delete('/menu/{menu}', [MenuController::class, 'destroy'])->name('owner.menu.destroy');
+
+        
+        // Ubah Kata Sandi
+        Route::get('/ubah-sandi', [KataSandiController::class, 'tampil'])->name('owner.sandi');
+        Route::put('/ubah-sandi', [KataSandiController::class, 'simpan'])->name('owner.sandi.simpan');
     });
 
     // Halaman karyawan (sementara, dibuat lengkap nanti)

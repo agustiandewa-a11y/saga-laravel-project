@@ -1114,3 +1114,11 @@ a {
 .tabel td:last-child {
   white-space: nowrap;
 }
+/* Panel formulir (ubah kata sandi) tidak terlalu lebar */
+.panel-form {
+  max-width: 480px;
+}
+
+.panel-form .btn {
+  width: 100%;
+}

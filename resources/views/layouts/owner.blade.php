@@ -26,7 +26,7 @@
         <a href="#"><i class="bi bi-bar-chart"></i>Laporan Keuangan</a>
         <a href="#"><i class="bi bi-people"></i>Kelola Akun Karyawan</a>
         <a href="#"><i class="bi bi-box-seam"></i>Kelola Stok</a>
-        <a href="#"><i class="bi bi-lock"></i>Ubah Kata Sandi</a>
+        <a href="{{ route('owner.sandi') }}" class="{{ request()->routeIs('owner.sandi*') ? 'aktif' : '' }}"><i class="bi bi-lock"></i>Ubah Kata Sandi</a>
         <div class="pisah"></div>
         <a href="#" id="btnLogout"><i class="bi bi-box-arrow-left"></i>Logout</a>
       </nav>
