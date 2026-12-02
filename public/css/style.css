@@ -1133,3 +1133,221 @@ a {
 .jarak-panel {
   margin-top: 20px;
 }
+/* =========================================================
+   HALAMAN PELANGGAN (TAMPILAN HP)
+   ========================================================= */
+
+body.plg {
+  background: var(--susu);
+}
+
+/* Lebar maksimal seukuran layar HP, di tengah kalau dibuka di laptop */
+.plg-wadah {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 16px 120px;
+}
+
+/* ----- Kepala: logo dan nomor meja ----- */
+.plg-kepala {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0;
+}
+
+.plg-merek {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-judul);
+  font-size: 18px;
+  color: var(--hutan);
+}
+
+.plg-merek img {
+  width: 34px;
+  height: 34px;
+}
+
+.plg-meja {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--hutan);
+  color: var(--susu);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 7px 12px;
+  border-radius: 999px;
+}
+
+/* ----- Tahapan pemesanan ----- */
+.plg-tahapan {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 0 0 20px;
+  padding: 0;
+}
+
+.plg-tahapan li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--abu);
+  position: relative;
+}
+
+/* Garis penghubung antar tahap */
+.plg-tahapan li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 13px;
+  left: calc(50% + 16px);
+  right: calc(-50% + 16px);
+  height: 2px;
+  background: var(--garis);
+}
+
+.plg-nomor {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 13px;
+  background: #fff;
+  border: 2px solid var(--garis);
+}
+
+.plg-tahapan li.aktif {
+  color: var(--hutan);
+  font-weight: 700;
+}
+
+.plg-tahapan li.aktif .plg-nomor {
+  background: var(--hutan);
+  border-color: var(--hutan);
+  color: var(--susu);
+}
+
+.plg-tahapan li.selesai .plg-nomor {
+  background: var(--daun-muda);
+  border-color: var(--daun);
+  color: var(--hutan);
+}
+
+.plg-tahapan li.selesai::after {
+  background: var(--daun);
+}
+
+/* ----- Sapaan ----- */
+.plg-sapa h1 {
+  font-family: var(--font-judul);
+  font-size: 24px;
+  color: var(--hutan);
+  margin: 0 0 6px;
+}
+
+.plg-sapa p {
+  font-size: 14px;
+  color: var(--abu);
+  margin: 0 0 16px;
+}
+
+/* ----- Pintasan kategori (geser ke samping) ----- */
+.plg-kategori {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+  position: sticky;
+  top: 0;
+  background: var(--susu);
+  padding-top: 8px;
+  z-index: 2;
+}
+
+.plg-kategori a {
+  flex: none;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--hutan);
+  background: #fff;
+  border: 1px solid var(--garis);
+  padding: 7px 12px;
+  border-radius: 999px;
+}
+
+/* ----- Daftar menu per kategori ----- */
+.plg-kelompok {
+  scroll-margin-top: 60px;
+}
+
+.plg-kelompok h2 {
+  font-family: var(--font-judul);
+  font-size: 18px;
+  color: var(--hutan);
+  margin: 18px 0 8px;
+}
+
+.plg-daftar {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: #fff;
+  border: 1px solid var(--garis);
+  border-radius: var(--radius);
+}
+
+.plg-daftar li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--garis);
+}
+
+.plg-daftar li:last-child {
+  border-bottom: none;
+}
+
+.plg-daftar b {
+  display: block;
+  font-size: 15px;
+  color: var(--arang);
+}
+
+.plg-daftar small {
+  display: block;
+  font-size: 12px;
+  color: var(--abu);
+  margin-top: 2px;
+}
+
+.plg-harga {
+  flex: none;
+  font-weight: 700;
+  color: var(--hutan);
+  font-size: 14px;
+}
+
+/* Menu habis dibuat pudar */
+.plg-daftar li.habis b {
+  color: var(--abu);
+}
+
+.plg-kosong {
+  text-align: center;
+  color: var(--abu);
+  padding: 40px 0;
+}

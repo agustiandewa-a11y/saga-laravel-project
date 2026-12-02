@@ -4,6 +4,7 @@ use App\Http\Controllers\AkunKaryawanController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\KataSandiController;
 use App\Http\Controllers\MenuController;
+use App\Http\Controllers\PelangganController;
 use App\Http\Controllers\StokController;
 use App\Models\Stok;
 use Illuminate\Support\Facades\Route;
@@ -12,6 +13,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return redirect()->route('login');
 });
+
+// ===== Halaman pelanggan (tanpa login, dibuka lewat scan QR di meja) =====
+Route::get('/meja/{kode}', [PelangganController::class, 'menu'])->name('pelanggan.menu');
 
 // ===== Hanya untuk yang BELUM login =====
 Route::middleware('guest')->group(function () {
