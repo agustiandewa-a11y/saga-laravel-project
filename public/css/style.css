@@ -1122,3 +1122,10 @@ a {
 .panel-form .btn {
   width: 100%;
 }
+
+/* Tulisan bantuan kecil di bawah kolom isian */
+.bantuan {
+  font-size: 12px;
+  color: var(--abu);
+  margin-top: 6px;
+}

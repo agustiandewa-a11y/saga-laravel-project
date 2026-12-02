@@ -1,6 +1,8 @@
 <?php
-use App\Http\Controllers\KataSandiController;
+
+use App\Http\Controllers\AkunKaryawanController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\KataSandiController;
 use App\Http\Controllers\MenuController;
 use Illuminate\Support\Facades\Route;
 
@@ -31,7 +33,11 @@ Route::middleware('auth')->group(function () {
         Route::put('/menu/{menu}', [MenuController::class, 'update'])->name('owner.menu.update');
         Route::delete('/menu/{menu}', [MenuController::class, 'destroy'])->name('owner.menu.destroy');
 
-        
+        // Kelola Akun Karyawan (tidak ada hapus, akun cukup dinonaktifkan)
+        Route::get('/karyawan', [AkunKaryawanController::class, 'index'])->name('owner.karyawan.index');
+        Route::post('/karyawan', [AkunKaryawanController::class, 'store'])->name('owner.karyawan.store');
+        Route::put('/karyawan/{karyawan}', [AkunKaryawanController::class, 'update'])->name('owner.karyawan.update');
+
         // Ubah Kata Sandi
         Route::get('/ubah-sandi', [KataSandiController::class, 'tampil'])->name('owner.sandi');
         Route::put('/ubah-sandi', [KataSandiController::class, 'simpan'])->name('owner.sandi.simpan');
