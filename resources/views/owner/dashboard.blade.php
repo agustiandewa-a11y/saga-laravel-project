@@ -41,18 +41,30 @@
       </section>
 
       <div class="dua-kolom">
-        <!-- Status stok bahan baku (data statis) -->
+        <!-- Status stok bahan baku (data dari database) -->
         <section class="panel">
           <div class="judul-panel">
             <h3>Stok bahan baku</h3>
-            <a href="#" class="tautan">Kelola stok</a>
+            <a href="{{ route('owner.stok.index') }}" class="tautan">Kelola stok</a>
           </div>
           <ul class="stok">
-            <li><div class="baris-stok"><b>Biji kopi arabika</b><span>4,5 kg &nbsp;/&nbsp; min 2 kg</span></div><div class="batang"><i style="width:90%"></i></div></li>
-            <li class="menipis"><div class="baris-stok"><b>Susu UHT</b><span>3 liter &nbsp;/&nbsp; min 5 liter</span></div><div class="batang"><i style="width:30%"></i></div></li>
-            <li><div class="baris-stok"><b>Gula aren</b><span>2,5 kg &nbsp;/&nbsp; min 1 kg</span></div><div class="batang"><i style="width:75%"></i></div></li>
-            <li class="menipis"><div class="baris-stok"><b>Bubuk cokelat</b><span>0,4 kg &nbsp;/&nbsp; min 1 kg</span></div><div class="batang"><i style="width:18%"></i></div></li>
-            <li><div class="baris-stok"><b>Cup plastik</b><span>180 pcs &nbsp;/&nbsp; min 100 pcs</span></div><div class="batang"><i style="width:70%"></i></div></li>
+            @forelse ($daftarStok as $stok)
+              @php
+                // Batang penuh kalau stok sudah 3 kali batas minimum
+                $persen = $stok->batas_minimum > 0
+                    ? min(100, $stok->jumlah / ($stok->batas_minimum * 3) * 100)
+                    : 100;
+              @endphp
+              <li class="{{ $stok->menipis() ? 'menipis' : '' }}">
+                <div class="baris-stok">
+                  <b>{{ $stok->nama_bahan }}</b>
+                  <span>{{ \App\Models\Stok::angka($stok->jumlah) }} {{ $stok->satuan }} &nbsp;/&nbsp; min {{ \App\Models\Stok::angka($stok->batas_minimum) }} {{ $stok->satuan }}</span>
+                </div>
+                <div class="batang"><i style="width: {{ round($persen) }}%"></i></div>
+              </li>
+            @empty
+              <li>Belum ada data bahan baku.</li>
+            @endforelse
           </ul>
         </section>
 

@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\KataSandiController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\StokController;
+use App\Models\Stok;
 use Illuminate\Support\Facades\Route;
 
 // Halaman awal langsung diarahkan ke login
@@ -25,7 +26,12 @@ Route::middleware('auth')->group(function () {
     // Halaman owner (harus login DAN berperan owner)
     Route::middleware('peran:owner')->prefix('owner')->group(function () {
         Route::get('/dashboard', function () {
-            return view('owner.dashboard');
+            // 5 bahan yang paling mendekati batas minimum ditampilkan paling atas
+            $daftarStok = Stok::all()
+                ->sortBy(fn ($stok) => $stok->batas_minimum > 0 ? $stok->jumlah / $stok->batas_minimum : PHP_INT_MAX)
+                ->take(5);
+
+            return view('owner.dashboard', ['daftarStok' => $daftarStok]);
         })->name('owner.dashboard');
 
         // Kelola Menu
