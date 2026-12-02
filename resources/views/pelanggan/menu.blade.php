@@ -21,20 +21,29 @@
           <h2>{{ $kategori }}</h2>
           <ul class="plg-daftar">
             @foreach ($menuKategori as $menu)
-              <li class="{{ $menu->status === 'habis' ? 'habis' : '' }}">
+              <li id="menu-{{ $menu->id_menu }}" class="{{ $menu->status === 'habis' ? 'habis' : '' }}">
                 <div>
                   <b>{{ $menu->nama_menu }}</b>
+                  <span class="plg-harga">Rp{{ number_format($menu->harga_jual, 0, ',', '.') }}</span>
                   @if (str_contains($menu->nama_menu, 'Ice/Hot'))
                     <small>Tulis ice atau hot di catatan pesanan</small>
                   @endif
                 </div>
-                <div class="plg-harga">
-                  @if ($menu->status === 'habis')
-                    <span class="status habis">Habis</span>
-                  @else
-                    Rp{{ number_format($menu->harga_jual, 0, ',', '.') }}
-                  @endif
-                </div>
+
+                @if ($menu->status === 'habis')
+                  <span class="status habis">Habis</span>
+                @else
+                  <!-- Tombol tambah: setiap klik menambah 1 porsi ke keranjang -->
+                  <form method="POST" action="{{ route('pelanggan.tambah', $menu) }}">
+                    @csrf
+                    <button type="submit" class="plg-tambah" aria-label="Tambah {{ $menu->nama_menu }}">
+                      @if (isset($keranjang[$menu->id_menu]))
+                        <span class="plg-jumlah">{{ $keranjang[$menu->id_menu]['jumlah'] }}</span>
+                      @endif
+                      <i class="bi bi-plus-lg"></i>
+                    </button>
+                  </form>
+                @endif
               </li>
             @endforeach
           </ul>
@@ -42,4 +51,29 @@
       @empty
         <p class="plg-kosong">Menu belum tersedia. Silakan tanya ke kasir.</p>
       @endforelse
+@endsection
+
+@section('bawah')
+  <!-- Pesan singkat setelah menambah menu -->
+  @if (session('sukses') || session('gagal'))
+    <div class="plg-pesan {{ session('gagal') ? 'gagal' : '' }}" id="pesanSingkat">{{ session('sukses') ?? session('gagal') }}</div>
+  @endif
+
+  <!-- Bar keranjang di bawah layar, muncul kalau keranjang sudah berisi -->
+  @if ($ringkasan['totalPorsi'] > 0)
+    <a href="{{ route('pelanggan.keranjang') }}" class="plg-bar">
+      <span><i class="bi bi-bag"></i>{{ $ringkasan['totalPorsi'] }} porsi</span>
+      <span>Lihat keranjang &middot; Rp{{ number_format($ringkasan['totalHarga'], 0, ',', '.') }}</span>
+    </a>
+  @endif
+@endsection
+
+@section('script')
+  <script>
+    // Pesan singkat hilang sendiri setelah 2,5 detik
+    const pesan = document.getElementById("pesanSingkat");
+    if (pesan) {
+      setTimeout(function () { pesan.remove(); }, 2500);
+    }
+  </script>
 @endsection

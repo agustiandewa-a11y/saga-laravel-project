@@ -16,6 +16,9 @@ Route::get('/', function () {
 
 // ===== Halaman pelanggan (tanpa login, dibuka lewat scan QR di meja) =====
 Route::get('/meja/{kode}', [PelangganController::class, 'menu'])->name('pelanggan.menu');
+Route::post('/keranjang/tambah/{menu}', [PelangganController::class, 'tambah'])->name('pelanggan.tambah');
+Route::get('/keranjang', [PelangganController::class, 'keranjang'])->name('pelanggan.keranjang');
+Route::post('/keranjang', [PelangganController::class, 'perbarui'])->name('pelanggan.perbarui');
 
 // ===== Hanya untuk yang BELUM login =====
 Route::middleware('guest')->group(function () {

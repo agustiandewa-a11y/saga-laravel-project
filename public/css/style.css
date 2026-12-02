@@ -1351,3 +1351,196 @@ body.plg {
   color: var(--abu);
   padding: 40px 0;
 }
+/* =========================================================
+   PELANGGAN: TOMBOL TAMBAH DAN KERANJANG
+   ========================================================= */
+
+/* Supaya setelah menambah menu, posisi menu tidak tertutup baris kategori */
+.plg-daftar li {
+  scroll-margin-top: 70px;
+}
+
+/* Harga di bawah nama menu */
+.plg-daftar div > .plg-harga {
+  display: block;
+  margin-top: 2px;
+}
+
+/* Tombol + di samping menu */
+.plg-tambah {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 12px;
+  justify-content: center;
+  border: none;
+  border-radius: 999px;
+  background: var(--hutan);
+  color: var(--susu);
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* Angka jumlah yang sudah ada di keranjang */
+.plg-jumlah {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Bar keranjang yang menempel di bawah layar */
+.plg-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: calc(100% - 32px);
+  max-width: 448px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  background: var(--hutan);
+  color: var(--susu);
+  border-radius: var(--radius);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(16, 50, 23, .25);
+  z-index: 5;
+}
+
+.plg-bar i {
+  margin-right: 6px;
+}
+
+/* Pesan singkat di atas bar keranjang */
+.plg-pesan {
+  position: fixed;
+  left: 50%;
+  bottom: 84px;
+  transform: translateX(-50%);
+  width: calc(100% - 32px);
+  max-width: 448px;
+  padding: 10px 14px;
+  background: var(--daun-muda);
+  color: var(--hutan);
+  border-left: 4px solid var(--daun);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  z-index: 6;
+}
+
+.plg-pesan.gagal {
+  background: var(--merah-muda);
+  color: var(--merah);
+  border-left-color: var(--merah);
+}
+
+/* ----- Halaman keranjang ----- */
+.plg-keranjang li {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.plg-baris-atas,
+.plg-baris-bawah {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.plg-atur {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--garis);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.plg-ubah {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: #fff;
+  color: var(--hutan);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.plg-angka {
+  width: 40px;
+  height: 36px;
+  border: none;
+  text-align: center;
+  font: inherit;
+  font-weight: 700;
+  color: var(--arang);
+  -moz-appearance: textfield;
+}
+
+.plg-angka::-webkit-inner-spin-button,
+.plg-angka::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.plg-hapus {
+  border: none;
+  background: none;
+  color: var(--merah);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.plg-catatan {
+  font-size: 14px;
+  padding: 9px 12px;
+}
+
+.plg-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 16px 0;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid var(--garis);
+  border-radius: var(--radius);
+  font-size: 15px;
+}
+
+.plg-total b {
+  font-family: var(--font-judul);
+  font-size: 22px;
+  color: var(--hutan);
+}
+
+.plg-lebar {
+  width: 100%;
+}
+
+.plg-tautan {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  color: var(--daun);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.plg-kosong .btn {
+  margin-top: 12px;
+  text-decoration: none;
+}
