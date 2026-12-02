@@ -4,6 +4,7 @@ use App\Http\Controllers\AkunKaryawanController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\KataSandiController;
 use App\Http\Controllers\MenuController;
+use App\Http\Controllers\StokController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman awal langsung diarahkan ke login
@@ -37,6 +38,13 @@ Route::middleware('auth')->group(function () {
         Route::get('/karyawan', [AkunKaryawanController::class, 'index'])->name('owner.karyawan.index');
         Route::post('/karyawan', [AkunKaryawanController::class, 'store'])->name('owner.karyawan.store');
         Route::put('/karyawan/{karyawan}', [AkunKaryawanController::class, 'update'])->name('owner.karyawan.update');
+
+        // Kelola Stok
+        Route::get('/stok', [StokController::class, 'index'])->name('owner.stok.index');
+        Route::post('/stok', [StokController::class, 'store'])->name('owner.stok.store');
+        Route::put('/stok/{stok}', [StokController::class, 'update'])->name('owner.stok.update');
+        Route::delete('/stok/{stok}', [StokController::class, 'destroy'])->name('owner.stok.destroy');
+        Route::post('/stok/{stok}/masuk', [StokController::class, 'masuk'])->name('owner.stok.masuk');
 
         // Ubah Kata Sandi
         Route::get('/ubah-sandi', [KataSandiController::class, 'tampil'])->name('owner.sandi');

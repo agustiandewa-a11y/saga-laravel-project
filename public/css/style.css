@@ -1129,3 +1129,7 @@ a {
   color: var(--abu);
   margin-top: 6px;
 }
+/* Jarak antara dua panel yang bertumpuk (tabel bahan dan tabel riwayat) */
+.jarak-panel {
+  margin-top: 20px;
+}
