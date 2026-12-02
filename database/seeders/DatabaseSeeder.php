@@ -12,11 +12,12 @@ class DatabaseSeeder extends Seeder
     {
         $sekarang = now();
 
-        // ===== 1. Akun (password otomatis di-hash bcrypt oleh model User) =====
-        User::create(['nama' => 'Owner Cafe Saga', 'username' => 'owner',    'password' => 'owner123',    'peran' => 'owner',    'status' => 'aktif']);
-        User::create(['nama' => 'Rina',            'username' => 'rina',     'password' => 'karyawan123', 'peran' => 'karyawan', 'status' => 'aktif']);
-        User::create(['nama' => 'Bagas',           'username' => 'bagas',    'password' => 'karyawan123', 'peran' => 'karyawan', 'status' => 'aktif']);
-        User::create(['nama' => 'Dimas',           'username' => 'dimas',    'password' => 'karyawan123', 'peran' => 'karyawan', 'status' => 'nonaktif']);
+                // ===== 1. Akun (password otomatis di-hash bcrypt oleh model User) =====
+        // Nama owner dan dua karyawan lain menyusul, sementara pakai nama contoh.
+        User::create(['nama' => 'ravi faiqz', 'username' => 'owner',     'password' => 'owner123',    'peran' => 'owner',    'status' => 'aktif']);
+        User::create(['nama' => 'Yufita',          'username' => 'yufita',    'password' => 'karyawan123', 'peran' => 'karyawan', 'status' => 'aktif']);
+        User::create(['nama' => 'Karyawan 2',      'username' => 'karyawan2', 'password' => 'karyawan123', 'peran' => 'karyawan', 'status' => 'aktif']);
+        User::create(['nama' => 'Akun Uji Nonaktif','username' => 'nonaktif', 'password' => 'karyawan123', 'peran' => 'karyawan', 'status' => 'nonaktif']);
 
         // ===== 2. Meja 1 sampai 8 =====
         for ($i = 1; $i <= 8; $i++) {
@@ -30,26 +31,35 @@ class DatabaseSeeder extends Seeder
 
         // ===== 3. Menu (harga dasar dan harga jual) =====
         $daftarMenu = [
-            ['Kopi Susu Aren', 'Kopi',     14000, 22000, 'tersedia'],
-            ['Americano',      'Kopi',     10000, 18000, 'tersedia'],
-            ['Cappuccino',     'Kopi',     15000, 25000, 'tersedia'],
-            ['Caffe Latte',    'Kopi',     14000, 24000, 'tersedia'],
-            ['Kopi Hitam',     'Kopi',      7000, 15000, 'tersedia'],
-            ['Matcha Latte',   'Non kopi', 17000, 26000, 'habis'],
-            ['Cokelat Panas',  'Non kopi', 12000, 20000, 'tersedia'],
-            ['Teh Tarik',      'Non kopi',  8000, 15000, 'tersedia'],
-            ['Lemon Tea',      'Non kopi',  7000, 14000, 'tersedia'],
-            ['Kentang Goreng', 'Makanan',  10000, 18000, 'tersedia'],
-            ['Roti Bakar',     'Makanan',   9000, 17000, 'tersedia'],
-            ['Pisang Goreng',  'Makanan',   7000, 15000, 'tersedia'],
+            // [nama menu, kategori, harga jual]
+            ['Kopi Saga',            'Signature',      25000],
+            ['Kopi Keju',            'Signature',      27000],
+            ['Kopi Banana Tiramisu', 'Signature',      26000],
+            ['Americano (Ice/Hot)',  'Espresso Based', 27000],
+            ['Cafe Latte (Ice/Hot)', 'Espresso Based', 28000],
+            ['Milky Conhielo',       'Espresso Based', 27000],
+            ['Japanese',             'Manual Brew',    28000],
+            ['V60',                  'Manual Brew',    28000],
+            ['Kopi Saga 1 Liter',    'Kopi 1 Liter',  105000],
+            ['Matcha (Ice/Hot)',     'Non Coffee',     26000],
+            ['Matcha Berry',         'Non Coffee',     27000],
+            ['Chocolate (Ice/Hot)',  'Non Coffee',     26000],
+            ['Choco Cheese',         'Non Coffee',     28000],
+            ['Aroema',               'Mocktails',      27000],
+            ['Magenta',              'Mocktails',      26000],
+            ['Nano-Nano',            'Mocktails',      26000],
+            ['Mont Blanc',           'Mocktails',      28000],
+            ['Extra Shot',           'Add Ons',         7000],
+            ['Air Mineral',          'Lainnya',        10000],
+            ['Es Batu',              'Lainnya',         3000],
         ];
-        foreach ($daftarMenu as [$nama, $kategori, $dasar, $jual, $status]) {
+        foreach ($daftarMenu as [$nama, $kategori, $harga]) {
             DB::table('menu')->insert([
                 'nama_menu'   => $nama,
                 'kategori'    => $kategori,
-                'harga_dasar' => $dasar,
-                'harga_jual'  => $jual,
-                'status'      => $status,
+                'harga_dasar' => $harga,   // sementara = harga jual
+                'harga_jual'  => $harga,
+                'status'      => 'tersedia',
                 'created_at'  => $sekarang,
                 'updated_at'  => $sekarang,
             ]);

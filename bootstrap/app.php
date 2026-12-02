@@ -12,10 +12,20 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Daftarkan middleware cek peran dengan nama pendek "peran"
+        $middleware->alias([
+            'peran' => \App\Http\Middleware\CekPeran::class,
+        ]);
+
+        // Kalau sudah login lalu membuka halaman login, arahkan ke halaman sesuai peran
+        $middleware->redirectUsersTo(function (Request $request) {
+            return $request->user()?->peran === 'owner'
+                ? route('owner.dashboard')
+                : route('karyawan.beranda');
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+            fn (Request $request) => $request->is('api', 'api/*') || $request->expectsJson(),
         );
     })->create();

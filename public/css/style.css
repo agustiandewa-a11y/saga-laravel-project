@@ -1,0 +1,1116 @@
+:root {
+  --hutan: #103217;          /* hijau tua utama */
+  --daun: #5E7462;           /* hijau daun (warna logo) */
+  --daun-muda: #DCE5DA;
+  --kuningan: #C6B396;       /* tan / aksen */
+  --kuningan-tua: #8E7A55;
+  --susu: #FCF9F5;           /* latar terang */
+  --susu-2: #F3EEE5;
+  --arang: #1E2620;          /* warna teks */
+  --abu: #6B7069;
+  --garis: #E4DDD0;
+  --merah: #B3261E;
+  --merah-muda: #FBE9E7;
+  --radius: 14px;
+  --font-judul: "Bricolage Grotesque", "Segoe UI", Arial, sans-serif;
+  --font-isi: "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
+}
+
+
+/* =========================================================
+   2. PENGATURAN DASAR
+   ========================================================= */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-isi);
+  color: var(--arang);
+  background: var(--susu);
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-judul);
+  line-height: 1.15;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--kuningan);
+  outline-offset: 2px;
+}
+
+
+/* =========================================================
+   3. POTONGAN DAUN (hiasan di dashboard)
+   ========================================================= */
+.daun {
+  position: absolute;
+  width: 50%;
+  height: 50%;
+}
+
+.daun.kiri-atas {
+  left: 0;
+  top: 0;
+  border-radius: 100% 0 0 0;
+}
+
+.daun.kanan-atas {
+  right: 0;
+  top: 0;
+  border-radius: 0 100% 0 0;
+}
+
+.daun.kiri-bawah {
+  left: 0;
+  bottom: 0;
+  border-radius: 0 0 0 100%;
+}
+
+.daun.kanan-bawah {
+  right: 0;
+  bottom: 0;
+  border-radius: 0 0 100% 0;
+}
+
+
+/* =========================================================
+   4. HALAMAN LOGIN
+   ========================================================= */
+
+/* ----- Pembagi layar: kiri hijau, kanan formulir ----- */
+.login {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+}
+
+/* ----- Panel kiri (hijau) ----- */
+.login-visual {
+  position: relative;
+  overflow: hidden;
+  background: var(--hutan);
+  color: var(--susu);
+  padding: 48px 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.login-visual::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(198, 179, 150, .22), transparent 45%),
+    radial-gradient(circle at 10% 95%, rgba(94, 116, 98, .45), transparent 50%);
+}
+
+/* ----- Logo + nama Cafe Saga ----- */
+.merek {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  z-index: 2;
+}
+
+.merek img {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--susu);
+}
+
+.merek b {
+  font-family: var(--font-judul);
+  font-size: 22px;
+  display: block;
+}
+
+.merek span {
+  font-size: 13px;
+  color: var(--kuningan);
+}
+
+/* ----- Huruf S raksasa (gambar s-saga.png) ----- */
+.s-raksasa {
+  position: absolute;
+  right: -70px;
+  top: 50%;
+  height: 88%;
+  width: auto;
+  aspect-ratio: 2 / 3;
+  transform: translateY(-50%) rotate(-6deg);
+  z-index: 1;
+}
+
+/* ----- Teks "Racik hari ini dari sini." ----- */
+.login-visual .teks {
+  position: relative;
+  z-index: 2;
+  max-width: 420px;
+  margin: auto 0;
+  padding-bottom: 72px;
+}
+
+.login-visual h1 {
+  font-size: clamp(34px, 4.4vw, 56px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* ----- Panel kanan (formulir) ----- */
+.login-form {
+  background: var(--susu);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 40px;
+}
+
+.form-box {
+  width: 100%;
+  max-width: 380px;
+}
+
+.form-box h2 {
+  font-size: 32px;
+  color: var(--hutan);
+  margin-bottom: 6px;
+  letter-spacing: -0.01em;
+}
+
+.form-box .sub {
+  color: var(--abu);
+  margin-bottom: 30px;
+}
+
+/* ----- Kolom isian ----- */
+.field {
+  margin-bottom: 18px;
+}
+
+.field label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.input-ikon {
+  position: relative;
+}
+
+.input-ikon svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: var(--daun);
+  pointer-events: none;
+}
+
+.input-ikon input {
+  width: 100%;
+  padding: 13px 44px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--arang);
+  background: #fff;
+  border: 1.5px solid var(--garis);
+  border-radius: 10px;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+.input-ikon input:focus {
+  outline: none;
+  border-color: var(--daun);
+  box-shadow: 0 0 0 4px rgba(94, 116, 98, .15);
+}
+
+.input-ikon input.salah {
+  border-color: var(--merah);
+}
+
+/* ----- Tombol "Lihat" password ----- */
+.lihat-sandi {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: none;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--daun);
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+/* ----- Pesan kesalahan login ----- */
+.pesan-error {
+  display: none;
+  gap: 10px;
+  align-items: flex-start;
+  background: var(--merah-muda);
+  color: var(--merah);
+  border-left: 4px solid var(--merah);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.pesan-error.tampil {
+  display: flex;
+}
+
+
+
+/* =========================================================
+   5. TOMBOL (dipakai di login dan dashboard)
+   ========================================================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: 10px;
+  padding: 13px 18px;
+  font: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background .15s, transform .1s;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+/* Tombol hijau (Masuk, Ya logout) */
+.btn-utama {
+  background: var(--hutan);
+  color: var(--susu);
+  width: 100%;
+  margin-top: 8px;
+}
+
+.btn-utama:hover {
+  background: #1b4a26;
+}
+
+/* Tombol krem (Batal) */
+.btn-lembut {
+  background: var(--susu-2);
+  color: var(--arang);
+}
+
+.btn-lembut:hover {
+  background: var(--garis);
+}
+
+
+/* =========================================================
+   6. DASHBOARD OWNER
+   ========================================================= */
+
+/* ----- Pembagi layar: sidebar + isi ----- */
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ----- Menu samping (sidebar) ----- */
+.sidebar {
+  position: relative;
+  overflow: hidden;
+  width: 256px;
+  flex-shrink: 0;
+  background: var(--hutan);
+  color: var(--susu);
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar .merek {
+  padding: 0 8px 24px;
+}
+
+.sidebar .merek img {
+  width: 42px;
+  height: 42px;
+}
+
+.sidebar .merek b {
+  font-size: 18px;
+}
+
+.sidebar .hiasan {
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  right: -70px;
+  bottom: -70px;
+  z-index: 1;
+  opacity: .5;
+}
+
+.sidebar .hiasan .daun.kiri-atas {
+  background: var(--daun);
+}
+
+/* ----- Daftar menu di sidebar ----- */
+.nav {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-size: 14px;
+  color: rgba(252, 249, 245, .82);
+  transition: background .15s, color .15s;
+}
+
+/* Ikon menu (Bootstrap Icons) */
+.nav a i {
+  font-size: 18px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.nav a:hover {
+  background: rgba(252, 249, 245, .08);
+  color: var(--susu);
+}
+
+.nav a.aktif {
+  background: var(--kuningan);
+  color: var(--hutan);
+  font-weight: 700;
+}
+
+.nav .pisah {
+  height: 1px;
+  background: rgba(252, 249, 245, .12);
+  margin: 14px 4px;
+}
+
+/* ----- Area isi halaman ----- */
+.konten {
+  flex: 1;
+  min-width: 0;
+  padding: 28px 32px 40px;
+}
+
+/* ----- Baris atas: tanggal + profil ----- */
+.atas {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+.atas .tanggal {
+  color: var(--abu);
+  font-size: 14px;
+}
+
+.profil {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  border: 1px solid var(--garis);
+  border-radius: 999px;
+  padding: 6px 14px 6px 6px;
+  font-size: 14px;
+}
+
+.profil .inisial {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--daun);
+  color: var(--susu);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+
+/* ----- Banner hijau: sapaan + total penjualan ----- */
+.banner {
+  position: relative;
+  overflow: hidden;
+  background: var(--hutan);
+  color: var(--susu);
+  border-radius: 20px;
+  padding: 30px 34px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 24px;
+  align-items: end;
+  margin-bottom: 20px;
+}
+
+.banner .hiasan {
+  position: absolute;
+  width: 260px;
+  height: 260px;
+  right: 160px;
+  top: -130px;
+  opacity: .55;
+}
+
+.banner .hiasan .daun.kiri-bawah {
+  background: var(--daun);
+}
+
+.banner .hiasan .daun.kanan-bawah {
+  background: rgba(198, 179, 150, .45);
+}
+
+.banner h2 {
+  position: relative;
+  font-size: 30px;
+  letter-spacing: -0.01em;
+  margin-bottom: 6px;
+}
+
+.banner p {
+  position: relative;
+  color: rgba(252, 249, 245, .75);
+}
+
+.banner .angka-utama {
+  position: relative;
+  text-align: right;
+}
+
+.banner .angka-utama small {
+  display: block;
+  color: var(--kuningan);
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.banner .angka-utama strong {
+  font-family: var(--font-judul);
+  font-size: 44px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+/* ----- Baris statistik (pesanan, tunai, QRIS) ----- */
+.statistik {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: #fff;
+  border: 1px solid var(--garis);
+  border-radius: var(--radius);
+  margin-bottom: 20px;
+}
+
+.statistik div {
+  padding: 18px 22px;
+}
+
+.statistik div + div {
+  border-left: 1px solid var(--garis);
+}
+
+.statistik .label {
+  color: var(--abu);
+  font-size: 13px;
+}
+
+.statistik .nilai {
+  font-family: var(--font-judul);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--hutan);
+  margin: 2px 0;
+}
+
+.statistik .ket {
+  font-size: 12px;
+  color: var(--abu);
+}
+
+.titik {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+/* ----- Dua kolom: stok + transaksi ----- */
+.dua-kolom {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 20px;
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid var(--garis);
+  border-radius: var(--radius);
+  padding: 22px;
+}
+
+.panel .judul-panel {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 14px;
+  gap: 10px;
+}
+
+.panel h3 {
+  font-size: 19px;
+  color: var(--hutan);
+}
+
+.panel .tautan {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--daun);
+  text-decoration: none;
+}
+
+/* ----- Daftar stok bahan baku ----- */
+.stok {
+  list-style: none;
+}
+
+.stok li {
+  padding: 12px 0;
+  border-top: 1px solid var(--garis);
+}
+
+.stok li:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.stok .baris-stok {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.stok .baris-stok b {
+  font-weight: 600;
+}
+
+.stok .baris-stok span {
+  color: var(--abu);
+}
+
+.batang {
+  height: 8px;
+  background: var(--susu-2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.batang i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--daun);
+}
+
+/* Stok menipis: batang merah + label "Menipis" */
+.stok li.menipis .batang i {
+  background: var(--merah);
+}
+
+.stok li.menipis .baris-stok b::after {
+  content: "Menipis";
+  margin-left: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--merah);
+  background: var(--merah-muda);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+/* ----- Transaksi terbaru ----- */
+.transaksi {
+  list-style: none;
+}
+
+.transaksi li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 11px 0;
+  border-top: 1px solid var(--garis);
+}
+
+.transaksi li:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.transaksi .meja {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--daun-muda);
+  color: var(--hutan);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.transaksi .info b {
+  display: block;
+  font-size: 14px;
+}
+
+.transaksi .info span {
+  font-size: 12px;
+  color: var(--abu);
+}
+
+/* Label metode bayar */
+.metode {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.metode.qris {
+  background: var(--hutan);
+  color: var(--susu);
+}
+
+.metode.tunai {
+  background: var(--susu-2);
+  color: var(--kuningan-tua);
+}
+
+/* ----- Pop up konfirmasi logout ----- */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 50, 23, .55);
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 50;
+}
+
+.overlay.tampil {
+  display: flex;
+}
+
+.modal {
+  background: var(--susu);
+  border-radius: 18px;
+  padding: 28px;
+  width: 100%;
+  max-width: 360px;
+}
+
+.modal h3 {
+  color: var(--hutan);
+  font-size: 22px;
+  margin-bottom: 6px;
+}
+
+.modal p {
+  color: var(--abu);
+  margin-bottom: 22px;
+}
+
+.modal .tombol {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.modal .btn-utama {
+  width: auto;
+  margin: 0;
+}
+
+
+/* =========================================================
+   7. LAYAR KECIL (tablet dan HP)
+   ========================================================= */
+
+/* ----- Tablet (lebar maksimal 1000px) ----- */
+@media (max-width: 1000px) {
+  .dua-kolom {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ----- HP (lebar maksimal 860px) ----- */
+@media (max-width: 860px) {
+
+  /* Login */
+  .login {
+    grid-template-columns: 1fr;
+  }
+
+  .login-visual {
+    min-height: 300px;
+    padding: 28px 24px;
+  }
+
+  .s-raksasa {
+    height: 120%;
+    right: -90px;
+    opacity: .55;
+  }
+
+  .login-visual h1 {
+    font-size: 32px;
+  }
+
+  .login-visual .teks {
+    padding-bottom: 0;
+  }
+
+  .login-form {
+    padding: 32px 16px 48px;
+  }
+
+  /* Dashboard */
+  .layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+  }
+
+  .nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .nav .pisah,
+  .sidebar .hiasan {
+    display: none;
+  }
+
+  .konten {
+    padding: 20px 16px 32px;
+  }
+
+  .banner {
+    grid-template-columns: 1fr;
+    padding: 24px;
+  }
+
+  .banner .angka-utama {
+    text-align: left;
+  }
+
+  .statistik {
+    grid-template-columns: 1fr;
+  }
+
+  .statistik div + div {
+    border-left: none;
+    border-top: 1px solid var(--garis);
+  }
+}
+/* 8. HALAMAN KELOLA MENU (CRUD) */
+
+/* Judul halaman */
+.judul-halaman {
+  font-size: 28px;
+  color: var(--hutan);
+  margin-bottom: 2px;
+}
+
+/* Tombol yang lebarnya mengikuti isi (Tambah menu) */
+.btn-auto {
+  width: auto;
+  margin-top: 0;
+}
+
+/* Tombol merah (Ya, hapus) */
+.btn-merah {
+  background: var(--merah);
+  color: #fff;
+}
+
+/* ----- Tabel ----- */
+.tabel {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.tabel th {
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--abu);
+  padding: 0 12px 12px;
+  border-bottom: 1px solid var(--garis);
+}
+
+.tabel td {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--garis);
+}
+
+.tabel tr:last-child td {
+  border-bottom: none;
+}
+
+/* ----- Label status menu ----- */
+.status {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.status.ada {
+  background: var(--daun-muda);
+  color: var(--hutan);
+}
+
+.status.habis {
+  background: var(--merah-muda);
+  color: var(--merah);
+}
+
+/* ----- Tombol kecil Edit dan Hapus ----- */
+.btn-kecil {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--garis);
+  background: #fff;
+  color: var(--arang);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-right: 4px;
+}
+
+.btn-kecil.hapus {
+  color: var(--merah);
+}
+
+/* ----- Kolom isian di pop up ----- */
+.input {
+  width: 100%;
+  padding: 11px 14px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--arang);
+  background: #fff;
+  border: 1.5px solid var(--garis);
+  border-radius: 10px;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--daun);
+}
+
+/* ----- Notifikasi berhasil ----- */
+.notif {
+  display: none;
+  background: var(--daun-muda);
+  color: var(--hutan);
+  border-left: 4px solid var(--daun);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.notif.tampil {
+  display: block;
+}
+/* =========================================================
+   9. HALAMAN DAFTAR TRANSAKSI
+   ========================================================= */
+
+/* ----- Baris filter ----- */
+.filter {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.filter .field {
+  width: 220px;
+  margin-bottom: 0;
+}
+
+/* ----- Tulisan saat data kosong ----- */
+.kosong {
+  text-align: center;
+  color: var(--abu);
+}
+
+/* ----- Jumlah dan total di bawah tabel ----- */
+.ringkas-tabel {
+  text-align: right;
+  font-size: 14px;
+  color: var(--abu);
+  padding: 14px 12px 0;
+  border-top: 1px solid var(--garis);
+}
+
+.ringkas-tabel b {
+  color: var(--hutan);
+  font-size: 16px;
+}
+/* =========================================================
+   10. HALAMAN LAPORAN KEUANGAN
+   ========================================================= */
+
+/* Tombol Tampilkan sejajar dengan kolom tanggal */
+.filter {
+  align-items: flex-end;
+}
+
+.btn-filter {
+  padding: 11px 18px;
+}
+
+/* Baris jumlah di bawah tabel laporan */
+.tabel .baris-jumlah td {
+  font-weight: 700;
+  color: var(--hutan);
+  background: var(--susu-2);
+}
+
+/* ----- Tampilan saat dicetak / disimpan PDF ----- */
+@media print {
+  .sidebar,
+  .filter,
+  #btnCetak {
+    display: none;
+  }
+
+  .konten {
+    padding: 0;
+  }
+
+  .panel,
+  .statistik {
+    border-color: #ccc;
+  }
+}
+/* =========================================================
+   TAMBAHAN: PAGINATION DAN KELOLA MENU (LARAVEL)
+   ========================================================= */
+
+/* Baris pindah halaman di bawah tabel */
+.halaman-tabel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--garis);
+  font-size: 13px;
+  color: var(--abu);
+}
+
+.tombol-halaman {
+  display: flex;
+  gap: 4px;
+}
+
+.tombol-halaman .btn-kecil {
+  margin-right: 0;
+  min-width: 34px;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.tombol-halaman .btn-kecil.aktif {
+  background: var(--hutan);
+  border-color: var(--hutan);
+  color: var(--susu);
+}
+
+/* Tombol panah yang tidak bisa diklik (halaman pertama / terakhir) */
+.tombol-halaman .btn-kecil.mati {
+  opacity: .4;
+  cursor: default;
+}
+
+/* Harga dasar dan harga jual berdampingan */
+.dua-isian {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.modal {
+  max-width: 420px;
+}
+
+/* Formulir di dalam pop up tidak menambah jarak */
+.modal form {
+  margin: 0;
+}
+
+/* Tulisan saat tabel masih kosong */
+.tabel td.kosong {
+  text-align: center;
+  color: var(--abu);
+  padding: 28px 12px;
+}
+/* Tombol Edit dan Hapus tetap sejajar dalam satu baris */
+.tabel td:last-child {
+  white-space: nowrap;
+}
