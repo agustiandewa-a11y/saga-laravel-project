@@ -20,6 +20,7 @@
         <div><b>Cafe Saga</b><span>Owner</span></div>
       </div>
       <nav class="nav">
+        
         <a href="{{ route('owner.dashboard') }}" class="{{ request()->routeIs('owner.dashboard') ? 'aktif' : '' }}"><i class="bi bi-grid"></i>Dashboard</a>
         <a href="{{ route('owner.menu.index') }}" class="{{ request()->routeIs('owner.menu.*') ? 'aktif' : '' }}"><i class="bi bi-cup-hot"></i>Kelola Menu</a>
         <a href="#"><i class="bi bi-receipt"></i>Daftar Transaksi</a>

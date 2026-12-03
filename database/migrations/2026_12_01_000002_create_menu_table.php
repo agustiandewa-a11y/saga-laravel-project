@@ -10,8 +10,8 @@ return new class extends Migration
     {
         Schema::create('menu', function (Blueprint $table) {
             $table->id('id_menu');
+            $table->foreignId('id_kategori')->constrained('kategori', 'id_kategori');
             $table->string('nama_menu', 100);
-            $table->string('kategori', 50);
             $table->decimal('harga_dasar', 10, 2);
             $table->decimal('harga_jual', 10, 2);
             $table->enum('status', ['tersedia', 'habis'])->default('tersedia');

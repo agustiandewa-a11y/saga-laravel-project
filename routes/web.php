@@ -41,7 +41,7 @@ Route::middleware('auth')->group(function () {
             return view('owner.dashboard', ['daftarStok' => $daftarStok]);
         })->name('owner.dashboard');
 
-        // Kelola Menu
+        // Kelola Menu (kategori baru juga ditambahkan dari sini)
         Route::get('/menu', [MenuController::class, 'index'])->name('owner.menu.index');
         Route::post('/menu', [MenuController::class, 'store'])->name('owner.menu.store');
         Route::put('/menu/{menu}', [MenuController::class, 'update'])->name('owner.menu.update');

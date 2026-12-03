@@ -12,12 +12,12 @@ class DatabaseSeeder extends Seeder
     {
         $sekarang = now();
 
-                // ===== 1. Akun (password otomatis di-hash bcrypt oleh model User) =====
-        // Nama owner dan dua karyawan lain menyusul, sementara pakai nama contoh.
-        User::create(['nama' => 'ravi faiqz', 'username' => 'owner',     'password' => 'owner123',    'peran' => 'owner',    'status' => 'aktif']);
+        // ===== 1. Akun (password otomatis di-hash bcrypt oleh model User) =====
+        // Password ini hanya untuk testing. Setelah login, ganti lewat menu Ubah Kata Sandi.
+        User::create(['nama' => 'Owner Cafe Saga', 'username' => 'owner',     'password' => 'owner123',    'peran' => 'owner',    'status' => 'aktif']);
         User::create(['nama' => 'Yufita',          'username' => 'yufita',    'password' => 'karyawan123', 'peran' => 'karyawan', 'status' => 'aktif']);
         User::create(['nama' => 'Karyawan 2',      'username' => 'karyawan2', 'password' => 'karyawan123', 'peran' => 'karyawan', 'status' => 'aktif']);
-        User::create(['nama' => 'Akun Uji Nonaktif','username' => 'nonaktif', 'password' => 'karyawan123', 'peran' => 'karyawan', 'status' => 'nonaktif']);
+        User::create(['nama' => 'Akun Nonaktif',   'username' => 'nonaktif',  'password' => 'karyawan123', 'peran' => 'karyawan', 'status' => 'nonaktif']);
 
         // ===== 2. Meja 1 sampai 8 =====
         for ($i = 1; $i <= 8; $i++) {
@@ -29,7 +29,33 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        // ===== 3. Menu (harga dasar dan harga jual) =====
+        // ===== 3. Kategori menu (diisi sebelum menu, karena menu menunjuk ke sini) =====
+        $daftarKategori = [
+            'Signature',
+            'Espresso Based',
+            'Manual Brew',
+            'Kopi 1 Liter',
+            'Non Coffee',
+            'Mocktails',
+            'Add Ons',
+            'Lainnya',
+        ];
+
+        // Kamus nama kategori -> nomor id, contoh: ['Signature' => 1, 'Espresso Based' => 2, ...]
+        $idKategori = [];
+
+        foreach ($daftarKategori as $namaKategori) {
+            $idKategori[$namaKategori] = DB::table('kategori')->insertGetId([
+                'nama_kategori' => $namaKategori,
+                'created_at'    => $sekarang,
+                'updated_at'    => $sekarang,
+            ], 'id_kategori');
+        }
+
+        // ===== 4. Menu asli Cafe Saga =====
+        // Harga dasar SEMENTARA disamakan dengan harga jual (arahan dosen),
+        // karena data modal belum ada. Ganti setelah data harga dasar didapat.
+        // Pilihan Ice/Hot ditulis pelanggan di catatan pesanan.
         $daftarMenu = [
             // [nama menu, kategori, harga jual]
             ['Kopi Saga',            'Signature',      25000],
@@ -53,11 +79,12 @@ class DatabaseSeeder extends Seeder
             ['Air Mineral',          'Lainnya',        10000],
             ['Es Batu',              'Lainnya',         3000],
         ];
+
         foreach ($daftarMenu as [$nama, $kategori, $harga]) {
             DB::table('menu')->insert([
+                'id_kategori' => $idKategori[$kategori],   // nama kategori diterjemahkan jadi nomor id
                 'nama_menu'   => $nama,
-                'kategori'    => $kategori,
-                'harga_dasar' => $harga,   // sementara = harga jual
+                'harga_dasar' => round($harga * 0.8, -3),  // perkiraan: 80% dari harga jual                   // sementara = harga jual
                 'harga_jual'  => $harga,
                 'status'      => 'tersedia',
                 'created_at'  => $sekarang,
@@ -65,14 +92,16 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        // ===== 4. Stok bahan baku =====
+        // ===== 5. Stok bahan baku (masih data contoh, ganti dengan data asli) =====
         $daftarStok = [
-            ['Biji kopi arabika', 4.5, 'kg',    2],
-            ['Susu UHT',          3,   'liter', 5],
-            ['Gula aren',         2500,'gram',  1000],
-            ['Bubuk cokelat',     0.4, 'kg',    1],
-            ['Cup plastik',       180, 'pcs',   100],
+            // [nama bahan, jumlah, satuan, batas minimum]
+            ['Biji kopi arabika', 4.5,  'kg',    2],
+            ['Susu UHT',          3,    'liter', 5],
+            ['Gula aren',         2500, 'gram',  1000],
+            ['Bubuk cokelat',     0.4,  'kg',    1],
+            ['Cup plastik',       180,  'pcs',   100],
         ];
+
         foreach ($daftarStok as [$nama, $jumlah, $satuan, $minimum]) {
             DB::table('stok')->insert([
                 'nama_bahan'    => $nama,

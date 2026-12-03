@@ -38,7 +38,7 @@
               <tr>
                 <td>{{ $daftarMenu->firstItem() + $loop->index }}</td>
                 <td><b>{{ $menu->nama_menu }}</b></td>
-                <td>{{ $menu->kategori }}</td>
+                <td>{{ $menu->kategori->nama_kategori }}</td>
                 <td>Rp{{ number_format($menu->harga_dasar, 0, ',', '.') }}</td>
                 <td>Rp{{ number_format($menu->harga_jual, 0, ',', '.') }}</td>
                 <td><span class="status {{ $menu->status === 'tersedia' ? 'ada' : 'habis' }}">{{ ucfirst($menu->status) }}</span></td>
@@ -47,7 +47,7 @@
                     data-url="{{ route('owner.menu.update', $menu) }}"
                     data-id="{{ $menu->id_menu }}"
                     data-nama="{{ $menu->nama_menu }}"
-                    data-kategori="{{ $menu->kategori }}"
+                    data-kategori="{{ $menu->id_kategori }}"
                     data-dasar="{{ (int) $menu->harga_dasar }}"
                     data-jual="{{ (int) $menu->harga_jual }}"
                     data-status="{{ $menu->status }}"><i class="bi bi-pencil"></i>Edit</button>
@@ -122,11 +122,19 @@
         </div>
         <div class="field">
           <label for="inputKategori">Kategori</label>
-          <select name="kategori" id="inputKategori" class="input">
-            @foreach ($kategori as $k)
-              <option value="{{ $k }}" @selected(old('kategori') === $k)>{{ $k }}</option>
+          <select name="id_kategori" id="inputKategori" class="input">
+            @foreach ($daftarKategori as $kategori)
+              <option value="{{ $kategori->id_kategori }}" @selected(old('id_kategori') == $kategori->id_kategori)>{{ $kategori->nama_kategori }}</option>
             @endforeach
+            <!-- Pilihan khusus: owner bisa menambah kategori baru dari sini -->
+            <option value="baru" @selected(old('id_kategori') === 'baru')>+ Tambah kategori baru</option>
           </select>
+        </div>
+        <!-- Kolom nama kategori baru, hanya muncul kalau memilih "+ Tambah kategori baru" -->
+        <div class="field" id="fieldKategoriBaru" @if (old('id_kategori') !== 'baru') hidden @endif>
+          <label for="inputKategoriBaru">Nama kategori baru</label>
+          <input type="text" name="kategori_baru" id="inputKategoriBaru" class="input" maxlength="100"
+            value="{{ old('kategori_baru') }}" placeholder="contoh: Makanan">
         </div>
         <div class="dua-isian">
           <div class="field">
@@ -182,6 +190,19 @@
     const inputMethod = document.getElementById("inputMethod");
     const inputIdEdit = document.getElementById("inputIdEdit");
 
+    const inputKategori     = document.getElementById("inputKategori");
+    const fieldKategoriBaru = document.getElementById("fieldKategoriBaru");
+    const inputKategoriBaru = document.getElementById("inputKategoriBaru");
+
+    // Tampilkan kolom "Nama kategori baru" hanya kalau pilihan "+ Tambah kategori baru" dipilih
+    function aturKategoriBaru() {
+      const pilihBaru = inputKategori.value === "baru";
+      fieldKategoriBaru.hidden = !pilihBaru;
+      inputKategoriBaru.required = pilihBaru;
+      if (!pilihBaru) inputKategoriBaru.value = "";
+    }
+    inputKategori.addEventListener("change", aturKategoriBaru);
+
     // Sembunyikan pesan error lama setiap kali formulir dibuka lagi
     function hapusPesanError() {
       const pesan = document.getElementById("pesanError");
@@ -197,8 +218,9 @@
       formMenu.nama_menu.value   = "";
       formMenu.harga_dasar.value = "";
       formMenu.harga_jual.value  = "";
-      formMenu.kategori.selectedIndex = 0;
+      formMenu.id_kategori.selectedIndex = 0;
       formMenu.status.value      = "tersedia";
+      aturKategoriBaru();
       judulForm.textContent = "Tambah menu";
       hapusPesanError();
       popupForm.classList.add("tampil");
@@ -212,10 +234,11 @@
         inputMethod.value = "PUT";
         inputIdEdit.value = d.id;
         formMenu.nama_menu.value   = d.nama;
-        formMenu.kategori.value    = d.kategori;
+        formMenu.id_kategori.value = d.kategori;
         formMenu.harga_dasar.value = d.dasar;
         formMenu.harga_jual.value  = d.jual;
         formMenu.status.value      = d.status;
+        aturKategoriBaru();
         judulForm.textContent = "Edit menu";
         hapusPesanError();
         popupForm.classList.add("tampil");
@@ -238,6 +261,9 @@
     document.getElementById("btnBatalHapus").addEventListener("click", function () {
       popupHapus.classList.remove("tampil");
     });
+
+    // Saat halaman dibuka (termasuk setelah ada error), sesuaikan kolom kategori baru
+    inputKategoriBaru.required = inputKategori.value === "baru";
 
     // Notifikasi hijau hilang sendiri setelah 3 detik
     const notif = document.getElementById("notif");

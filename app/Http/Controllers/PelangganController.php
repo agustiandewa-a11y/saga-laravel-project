@@ -24,8 +24,12 @@ class PelangganController extends Controller
             'kode'  => $meja->kode_qr,
         ]]);
 
-        // Semua menu, dikelompokkan per kategori (urutan mengikuti urutan input)
-        $daftarMenu = Menu::orderBy('id_menu')->get()->groupBy('kategori');
+        // Semua menu beserta kategorinya, dikelompokkan per nama kategori
+        $daftarMenu = Menu::with('kategori')
+            ->orderBy('id_kategori')
+            ->orderBy('id_menu')
+            ->get()
+            ->groupBy(fn ($menu) => $menu->kategori->nama_kategori);
 
         return view('pelanggan.menu', [
             'meja'       => $meja,
