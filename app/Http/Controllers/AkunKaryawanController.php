@@ -92,4 +92,4 @@ class AkunKaryawanController extends Controller
             'status.in'         => 'Status hanya boleh Aktif atau Nonaktif.',
         ]);
     }
-}
+} // aku gila //
