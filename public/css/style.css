@@ -1544,3 +1544,72 @@ body.plg {
   margin-top: 12px;
   text-decoration: none;
 }
+/* KELOLA MENU: TAB DAN TAMBAH KATEGORI CEPAT */
+
+.tab-halaman {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--garis);
+  margin-bottom: 16px;
+}
+
+.tab-halaman a {
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--abu);
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+}
+
+.tab-halaman a:hover {
+  color: var(--hutan);
+}
+
+.tab-halaman a.aktif {
+  color: var(--hutan);
+  border-bottom-color: var(--hutan);
+}
+
+/* Pilihan kategori + tombol + dalam satu baris */
+.baris-kategori {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.baris-kategori .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.baris-kategori .btn-kecil {
+  margin-right: 0;
+  height: 44px;
+  flex: none;
+}
+
+.btn-plus {
+  width: 44px;
+  justify-content: center;
+}
+
+/* Kotak tambah kategori cepat */
+.tambah-cepat {
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px dashed var(--garis);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.tambah-cepat label {
+  font-size: 13px;
+}
+
+.modal .tambah-cepat .pesan-cepat {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--merah);
+}

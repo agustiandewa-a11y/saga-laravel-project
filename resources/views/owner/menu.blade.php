@@ -6,9 +6,14 @@
       <div class="atas">
         <div>
           <h1 class="judul-halaman">Kelola Menu</h1>
-          <p class="tanggal">Tambah, ubah, dan hapus menu Cafe Saga.</p>
+          <p class="tanggal">Tambah, ubah, dan hapus menu serta kategori Cafe Saga.</p>
         </div>
-        <button type="button" class="btn btn-utama btn-auto" id="btnTambah"><i class="bi bi-plus-lg"></i>Tambah menu</button>
+        <!-- Tombol utama berubah sesuai tab yang sedang dibuka -->
+        @if ($tab === 'kategori')
+          <button type="button" class="btn btn-utama btn-auto" id="btnTambahKategori"><i class="bi bi-plus-lg"></i>Tambah kategori</button>
+        @else
+          <button type="button" class="btn btn-utama btn-auto" id="btnTambah"><i class="bi bi-plus-lg"></i>Tambah menu</button>
+        @endif
       </div>
 
       <!-- Pesan hasil tambah / edit / hapus (dikirim dari controller) -->
@@ -19,82 +24,108 @@
         <div class="pesan-error tampil"><i class="bi bi-exclamation-circle"></i><span>{{ session('gagal') }}</span></div>
       @endif
 
-      <!-- Tabel daftar menu (data dari database) -->
-      <section class="panel">
-        <table class="tabel">
-          <thead>
-            <tr>
-              <th>No</th>
-              <th>Nama menu</th>
-              <th>Kategori</th>
-              <th>Harga dasar</th>
-              <th>Harga jual</th>
-              <th>Status</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
-            @forelse ($daftarMenu as $menu)
+      <!-- ===== Tab: Daftar menu / Kategori ===== -->
+      <nav class="tab-halaman" aria-label="Bagian Kelola Menu">
+        <a href="{{ route('owner.menu.index') }}" class="{{ $tab === 'menu' ? 'aktif' : '' }}">Daftar menu</a>
+        <a href="{{ route('owner.menu.index', ['tab' => 'kategori']) }}" class="{{ $tab === 'kategori' ? 'aktif' : '' }}">Kategori</a>
+      </nav>
+
+      @if ($tab === 'menu')
+        <!-- ===== Isi tab Daftar menu ===== -->
+        <section class="panel">
+          <table class="tabel">
+            <thead>
               <tr>
-                <td>{{ $daftarMenu->firstItem() + $loop->index }}</td>
-                <td><b>{{ $menu->nama_menu }}</b></td>
-                <td>{{ $menu->kategori->nama_kategori }}</td>
-                <td>Rp{{ number_format($menu->harga_dasar, 0, ',', '.') }}</td>
-                <td>Rp{{ number_format($menu->harga_jual, 0, ',', '.') }}</td>
-                <td><span class="status {{ $menu->status === 'tersedia' ? 'ada' : 'habis' }}">{{ ucfirst($menu->status) }}</span></td>
-                <td>
-                  <button type="button" class="btn-kecil btn-edit"
-                    data-url="{{ route('owner.menu.update', $menu) }}"
-                    data-id="{{ $menu->id_menu }}"
-                    data-nama="{{ $menu->nama_menu }}"
-                    data-kategori="{{ $menu->id_kategori }}"
-                    data-dasar="{{ (int) $menu->harga_dasar }}"
-                    data-jual="{{ (int) $menu->harga_jual }}"
-                    data-status="{{ $menu->status }}"><i class="bi bi-pencil"></i>Edit</button>
-                  <button type="button" class="btn-kecil hapus btn-hapus"
-                    data-url="{{ route('owner.menu.destroy', $menu) }}"
-                    data-nama="{{ $menu->nama_menu }}"><i class="bi bi-trash"></i>Hapus</button>
-                </td>
+                <th>No</th>
+                <th>Nama menu</th>
+                <th>Kategori</th>
+                <th>Harga dasar</th>
+                <th>Harga jual</th>
+                <th>Status</th>
+                <th>Aksi</th>
               </tr>
-            @empty
+            </thead>
+            <tbody>
+              @forelse ($daftarMenu as $menu)
+                <tr>
+                  <td>{{ $daftarMenu->firstItem() + $loop->index }}</td>
+                  <td><b>{{ $menu->nama_menu }}</b></td>
+                  <td>{{ $menu->kategori->nama_kategori }}</td>
+                  <td>Rp{{ number_format($menu->harga_dasar, 0, ',', '.') }}</td>
+                  <td>Rp{{ number_format($menu->harga_jual, 0, ',', '.') }}</td>
+                  <td><span class="status {{ $menu->status === 'tersedia' ? 'ada' : 'habis' }}">{{ ucfirst($menu->status) }}</span></td>
+                  <td>
+                    <button type="button" class="btn-kecil btn-edit"
+                      data-url="{{ route('owner.menu.update', $menu) }}"
+                      data-id="{{ $menu->id_menu }}"
+                      data-nama="{{ $menu->nama_menu }}"
+                      data-kategori="{{ $menu->id_kategori }}"
+                      data-dasar="{{ (int) $menu->harga_dasar }}"
+                      data-jual="{{ (int) $menu->harga_jual }}"
+                      data-status="{{ $menu->status }}"><i class="bi bi-pencil"></i>Edit</button>
+                    <button type="button" class="btn-kecil hapus btn-hapus"
+                      data-url="{{ route('owner.menu.destroy', $menu) }}"
+                      data-nama="{{ $menu->nama_menu }}"
+                      data-jenis="menu"><i class="bi bi-trash"></i>Hapus</button>
+                  </td>
+                </tr>
+              @empty
+                <tr>
+                  <td colspan="7" class="kosong">Belum ada menu. Klik "Tambah menu" untuk mulai mengisi.</td>
+                </tr>
+              @endforelse
+            </tbody>
+          </table>
+
+          @include('partials.halaman', ['data' => $daftarMenu, 'satuan' => 'menu'])
+        </section>
+      @else
+        <!-- ===== Isi tab Kategori ===== -->
+        <section class="panel">
+          <table class="tabel">
+            <thead>
               <tr>
-                <td colspan="7" class="kosong">Belum ada menu. Klik "Tambah menu" untuk mulai mengisi.</td>
+                <th>No</th>
+                <th>Nama kategori</th>
+                <th>Jumlah menu</th>
+                <th>Aksi</th>
               </tr>
-            @endforelse
-          </tbody>
-        </table>
-
-        <!-- Pindah halaman tabel (10 menu per halaman) -->
-        <div class="halaman-tabel">
-          <span>Menampilkan {{ $daftarMenu->firstItem() ?? 0 }}-{{ $daftarMenu->lastItem() ?? 0 }} dari {{ $daftarMenu->total() }} menu</span>
-
-          @if ($daftarMenu->lastPage() > 1)
-            <div class="tombol-halaman">
-              @if ($daftarMenu->onFirstPage())
-                <span class="btn-kecil mati"><i class="bi bi-chevron-left"></i></span>
-              @else
-                <a class="btn-kecil" href="{{ $daftarMenu->previousPageUrl() }}" aria-label="Halaman sebelumnya"><i class="bi bi-chevron-left"></i></a>
-              @endif
-
-              @for ($h = 1; $h <= $daftarMenu->lastPage(); $h++)
-                <a class="btn-kecil {{ $h === $daftarMenu->currentPage() ? 'aktif' : '' }}" href="{{ $daftarMenu->url($h) }}">{{ $h }}</a>
-              @endfor
-
-              @if ($daftarMenu->hasMorePages())
-                <a class="btn-kecil" href="{{ $daftarMenu->nextPageUrl() }}" aria-label="Halaman berikutnya"><i class="bi bi-chevron-right"></i></a>
-              @else
-                <span class="btn-kecil mati"><i class="bi bi-chevron-right"></i></span>
-              @endif
-            </div>
-          @endif
-        </div>
-      </section>
+            </thead>
+            <tbody>
+              @forelse ($daftarKategori as $kategori)
+                <tr>
+                  <td>{{ $loop->iteration }}</td>
+                  <td><b>{{ $kategori->nama_kategori }}</b></td>
+                  <td>{{ $kategori->menu_count }} menu</td>
+                  <td>
+                    <button type="button" class="btn-kecil btn-edit-kategori"
+                      data-url="{{ route('owner.kategori.update', $kategori) }}"
+                      data-id="{{ $kategori->id_kategori }}"
+                      data-nama="{{ $kategori->nama_kategori }}"><i class="bi bi-pencil"></i>Edit</button>
+                    <button type="button" class="btn-kecil hapus btn-hapus"
+                      data-url="{{ route('owner.kategori.destroy', $kategori) }}"
+                      data-nama="{{ $kategori->nama_kategori }}"
+                      data-jenis="kategori"><i class="bi bi-trash"></i>Hapus</button>
+                  </td>
+                </tr>
+              @empty
+                <tr>
+                  <td colspan="4" class="kosong">Belum ada kategori. Klik "Tambah kategori" untuk mulai.</td>
+                </tr>
+              @endforelse
+            </tbody>
+          </table>
+          <p class="bantuan">Kategori yang masih dipakai menu tidak bisa dihapus.</p>
+        </section>
+      @endif
 @endsection
 
 @section('popup')
   @php
     // Kalau isian formulir salah, formulir dibuka lagi dengan isian sebelumnya
-    $sedangEdit = old('id_edit') !== null && old('id_edit') !== '';
+    $sedangEdit         = old('id_edit') !== null && old('id_edit') !== '';
+    $sedangEditKategori = old('id_edit_kategori') !== null && old('id_edit_kategori') !== '';
+    $errorKategori      = $errors->kategori->any();
   @endphp
 
   <!-- ===== Pop up formulir tambah / edit menu ===== -->
@@ -103,7 +134,7 @@
       <h3 id="judulForm">{{ $sedangEdit ? 'Edit menu' : 'Tambah menu' }}</h3>
 
       @if ($errors->any())
-        <div class="pesan-error tampil" id="pesanError">
+        <div class="pesan-error tampil pesan-lama">
           <i class="bi bi-exclamation-circle"></i>
           <span>{{ $errors->first() }}</span>
         </div>
@@ -120,22 +151,30 @@
           <input type="text" name="nama_menu" id="inputNama" class="input" maxlength="100" required
             value="{{ old('nama_menu') }}" placeholder="contoh: Kopi Saga">
         </div>
+
         <div class="field">
           <label for="inputKategori">Kategori</label>
-          <select name="id_kategori" id="inputKategori" class="input">
-            @foreach ($daftarKategori as $kategori)
-              <option value="{{ $kategori->id_kategori }}" @selected(old('id_kategori') == $kategori->id_kategori)>{{ $kategori->nama_kategori }}</option>
-            @endforeach
-            <!-- Pilihan khusus: owner bisa menambah kategori baru dari sini -->
-            <option value="baru" @selected(old('id_kategori') === 'baru')>+ Tambah kategori baru</option>
-          </select>
+          <!-- Pilihan kategori dan tombol + untuk tambah cepat -->
+          <div class="baris-kategori">
+            <select name="id_kategori" id="inputKategori" class="input">
+              @foreach ($daftarKategori as $kategori)
+                <option value="{{ $kategori->id_kategori }}" @selected(old('id_kategori') == $kategori->id_kategori)>{{ $kategori->nama_kategori }}</option>
+              @endforeach
+            </select>
+            <button type="button" class="btn-kecil btn-plus" id="btnKategoriCepat" aria-label="Tambah kategori baru" title="Tambah kategori baru"><i class="bi bi-plus-lg"></i></button>
+          </div>
+
+          <!-- Kotak tambah kategori cepat (muncul saat tombol + diklik) -->
+          <div class="tambah-cepat" id="kotakKategoriCepat" hidden>
+            <label for="inputKategoriCepat">Nama kategori baru</label>
+            <div class="baris-kategori">
+              <input type="text" id="inputKategoriCepat" class="input" maxlength="100" placeholder="contoh: Makanan">
+              <button type="button" class="btn-kecil" id="btnSimpanKategoriCepat">Simpan</button>
+            </div>
+            <p class="pesan-cepat" id="pesanKategoriCepat" hidden></p>
+          </div>
         </div>
-        <!-- Kolom nama kategori baru, hanya muncul kalau memilih "+ Tambah kategori baru" -->
-        <div class="field" id="fieldKategoriBaru" @if (old('id_kategori') !== 'baru') hidden @endif>
-          <label for="inputKategoriBaru">Nama kategori baru</label>
-          <input type="text" name="kategori_baru" id="inputKategoriBaru" class="input" maxlength="100"
-            value="{{ old('kategori_baru') }}" placeholder="contoh: Makanan">
-        </div>
+
         <div class="dua-isian">
           <div class="field">
             <label for="inputDasar">Harga dasar (Rp)</label>
@@ -157,20 +196,52 @@
         </div>
 
         <div class="tombol">
-          <button type="button" class="btn btn-lembut" id="btnBatalForm">Batal</button>
+          <button type="button" class="btn btn-lembut tutup-popup">Batal</button>
           <button type="submit" class="btn btn-utama">Simpan</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ===== Pop up konfirmasi hapus ===== -->
+  <!-- ===== Pop up formulir tambah / edit kategori (dari tab Kategori) ===== -->
+  <div class="overlay {{ $errorKategori ? 'tampil' : '' }}" id="popupKategori" role="dialog" aria-modal="true" aria-labelledby="judulKategori">
+    <div class="modal">
+      <h3 id="judulKategori">{{ $sedangEditKategori ? 'Edit kategori' : 'Tambah kategori' }}</h3>
+
+      @if ($errorKategori)
+        <div class="pesan-error tampil pesan-lama">
+          <i class="bi bi-exclamation-circle"></i>
+          <span>{{ $errors->kategori->first() }}</span>
+        </div>
+      @endif
+
+      <form method="POST" id="formKategori"
+        action="{{ $sedangEditKategori ? route('owner.kategori.update', old('id_edit_kategori')) : route('owner.kategori.store') }}">
+        @csrf
+        <input type="hidden" name="_method" id="methodKategori" value="{{ $sedangEditKategori ? 'PUT' : 'POST' }}">
+        <input type="hidden" name="id_edit_kategori" id="idEditKategori" value="{{ old('id_edit_kategori') }}">
+
+        <div class="field">
+          <label for="inputNamaKategori">Nama kategori</label>
+          <input type="text" name="nama_kategori" id="inputNamaKategori" class="input" maxlength="100" required
+            value="{{ old('nama_kategori') }}" placeholder="contoh: Makanan">
+        </div>
+
+        <div class="tombol">
+          <button type="button" class="btn btn-lembut tutup-popup">Batal</button>
+          <button type="submit" class="btn btn-utama">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== Pop up konfirmasi hapus (dipakai untuk menu dan kategori) ===== -->
   <div class="overlay" id="popupHapus" role="dialog" aria-modal="true" aria-labelledby="judulHapus">
     <div class="modal">
-      <h3 id="judulHapus">Hapus menu?</h3>
-      <p>Menu <b id="namaHapus"></b> akan dihapus dari daftar.</p>
+      <h3 id="judulHapus">Hapus?</h3>
+      <p><b id="namaHapus"></b> akan dihapus dari daftar.</p>
       <div class="tombol">
-        <button type="button" class="btn btn-lembut" id="btnBatalHapus">Batal</button>
+        <button type="button" class="btn btn-lembut tutup-popup">Batal</button>
         <form method="POST" id="formHapus" action="">
           @csrf
           @method('DELETE')
@@ -183,87 +254,171 @@
 
 @section('script')
   <script>
-    const popupForm   = document.getElementById("popupForm");
-    const popupHapus  = document.getElementById("popupHapus");
-    const formMenu    = document.getElementById("formMenu");
-    const judulForm   = document.getElementById("judulForm");
-    const inputMethod = document.getElementById("inputMethod");
-    const inputIdEdit = document.getElementById("inputIdEdit");
+    const popupForm     = document.getElementById("popupForm");
+    const popupKategori = document.getElementById("popupKategori");
+    const popupHapus    = document.getElementById("popupHapus");
+    const formMenu      = document.getElementById("formMenu");
+    const formKategori  = document.getElementById("formKategori");
+    const inputKategori = document.getElementById("inputKategori");
 
-    const inputKategori     = document.getElementById("inputKategori");
-    const fieldKategoriBaru = document.getElementById("fieldKategoriBaru");
-    const inputKategoriBaru = document.getElementById("inputKategoriBaru");
-
-    // Tampilkan kolom "Nama kategori baru" hanya kalau pilihan "+ Tambah kategori baru" dipilih
-    function aturKategoriBaru() {
-      const pilihBaru = inputKategori.value === "baru";
-      fieldKategoriBaru.hidden = !pilihBaru;
-      inputKategoriBaru.required = pilihBaru;
-      if (!pilihBaru) inputKategoriBaru.value = "";
-    }
-    inputKategori.addEventListener("change", aturKategoriBaru);
-
-    // Sembunyikan pesan error lama setiap kali formulir dibuka lagi
-    function hapusPesanError() {
-      const pesan = document.getElementById("pesanError");
-      if (pesan) pesan.remove();
+    // Hapus pesan error lama setiap kali pop up dibuka lagi
+    function hapusPesanLama() {
+      document.querySelectorAll(".pesan-lama").forEach(function (p) { p.remove(); });
     }
 
-    // ===== Tambah: formulir kosong, dikirim ke route store =====
-    document.getElementById("btnTambah").addEventListener("click", function () {
-      formMenu.reset();
-      formMenu.action   = "{{ route('owner.menu.store') }}";
-      inputMethod.value = "POST";
-      inputIdEdit.value = "";
-      formMenu.nama_menu.value   = "";
-      formMenu.harga_dasar.value = "";
-      formMenu.harga_jual.value  = "";
-      formMenu.id_kategori.selectedIndex = 0;
-      formMenu.status.value      = "tersedia";
-      aturKategoriBaru();
-      judulForm.textContent = "Tambah menu";
-      hapusPesanError();
-      popupForm.classList.add("tampil");
-    });
+    // ================= MENU =================
 
-    // ===== Edit: formulir diisi data menu yang dipilih, dikirim ke route update =====
+    // ===== Tambah menu: formulir kosong =====
+    const btnTambah = document.getElementById("btnTambah");
+    if (btnTambah) {
+      btnTambah.addEventListener("click", function () {
+        formMenu.reset();
+        formMenu.action = "{{ route('owner.menu.store') }}";
+        document.getElementById("inputMethod").value = "POST";
+        document.getElementById("inputIdEdit").value = "";
+        formMenu.nama_menu.value   = "";
+        formMenu.harga_dasar.value = "";
+        formMenu.harga_jual.value  = "";
+        inputKategori.selectedIndex = 0;
+        formMenu.status.value      = "tersedia";
+        tutupKategoriCepat();
+        document.getElementById("judulForm").textContent = "Tambah menu";
+        hapusPesanLama();
+        popupForm.classList.add("tampil");
+      });
+    }
+
+    // ===== Edit menu: formulir diisi data menu yang dipilih =====
     document.querySelectorAll(".btn-edit").forEach(function (tombol) {
       tombol.addEventListener("click", function () {
         const d = tombol.dataset;
-        formMenu.action   = d.url;
-        inputMethod.value = "PUT";
-        inputIdEdit.value = d.id;
+        formMenu.action = d.url;
+        document.getElementById("inputMethod").value = "PUT";
+        document.getElementById("inputIdEdit").value = d.id;
         formMenu.nama_menu.value   = d.nama;
-        formMenu.id_kategori.value = d.kategori;
+        inputKategori.value        = d.kategori;
         formMenu.harga_dasar.value = d.dasar;
         formMenu.harga_jual.value  = d.jual;
         formMenu.status.value      = d.status;
-        aturKategoriBaru();
-        judulForm.textContent = "Edit menu";
-        hapusPesanError();
+        tutupKategoriCepat();
+        document.getElementById("judulForm").textContent = "Edit menu";
+        hapusPesanLama();
         popupForm.classList.add("tampil");
       });
     });
 
-    document.getElementById("btnBatalForm").addEventListener("click", function () {
-      popupForm.classList.remove("tampil");
+    // ================= TAMBAH KATEGORI CEPAT (tombol + di formulir menu) =================
+
+    const kotakCepat  = document.getElementById("kotakKategoriCepat");
+    const inputCepat  = document.getElementById("inputKategoriCepat");
+    const pesanCepat  = document.getElementById("pesanKategoriCepat");
+
+    function tutupKategoriCepat() {
+      kotakCepat.hidden = true;
+      inputCepat.value  = "";
+      pesanCepat.hidden = true;
+    }
+
+    // Tombol + membuka / menutup kotak tambah cepat
+    document.getElementById("btnKategoriCepat").addEventListener("click", function () {
+      kotakCepat.hidden = !kotakCepat.hidden;
+      pesanCepat.hidden = true;
+      if (!kotakCepat.hidden) inputCepat.focus();
     });
 
-    // ===== Hapus: tampilkan konfirmasi, lalu kirim ke route destroy =====
+    // Tombol Simpan: kirim nama kategori ke server TANPA memuat ulang halaman,
+    // supaya isian formulir menu yang sudah diketik tidak hilang
+    document.getElementById("btnSimpanKategoriCepat").addEventListener("click", async function () {
+      const nama = inputCepat.value.trim();
+      if (nama === "") {
+        pesanCepat.textContent = "Tulis nama kategori dulu.";
+        pesanCepat.hidden = false;
+        return;
+      }
+
+      try {
+        const jawaban = await fetch("{{ route('owner.kategori.store') }}", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "X-CSRF-TOKEN": "{{ csrf_token() }}"
+          },
+          body: JSON.stringify({ nama_kategori: nama })
+        });
+        const data = await jawaban.json();
+
+        if (!jawaban.ok) {
+          // Contoh: nama kategori sudah ada (pesan dari validasi di controller)
+          const pesan = data.errors && data.errors.nama_kategori ? data.errors.nama_kategori[0] : "Kategori gagal disimpan.";
+          pesanCepat.textContent = pesan;
+          pesanCepat.hidden = false;
+          return;
+        }
+
+        // Berhasil: tambahkan ke pilihan kategori dan langsung pilih
+        const pilihan = new Option(data.nama_kategori, data.id_kategori);
+        inputKategori.add(pilihan);
+        inputKategori.value = data.id_kategori;
+        tutupKategoriCepat();
+      } catch (e) {
+        pesanCepat.textContent = "Koneksi bermasalah, coba lagi.";
+        pesanCepat.hidden = false;
+      }
+    });
+
+    // Tekan Enter di kolom kategori baru = klik Simpan (bukan menyimpan formulir menu)
+    inputCepat.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("btnSimpanKategoriCepat").click();
+      }
+    });
+
+    // ================= KATEGORI (tab Kategori) =================
+
+    const btnTambahKategori = document.getElementById("btnTambahKategori");
+    if (btnTambahKategori) {
+      btnTambahKategori.addEventListener("click", function () {
+        formKategori.action = "{{ route('owner.kategori.store') }}";
+        document.getElementById("methodKategori").value = "POST";
+        document.getElementById("idEditKategori").value = "";
+        document.getElementById("inputNamaKategori").value = "";
+        document.getElementById("judulKategori").textContent = "Tambah kategori";
+        hapusPesanLama();
+        popupKategori.classList.add("tampil");
+      });
+    }
+
+    document.querySelectorAll(".btn-edit-kategori").forEach(function (tombol) {
+      tombol.addEventListener("click", function () {
+        formKategori.action = tombol.dataset.url;
+        document.getElementById("methodKategori").value = "PUT";
+        document.getElementById("idEditKategori").value = tombol.dataset.id;
+        document.getElementById("inputNamaKategori").value = tombol.dataset.nama;
+        document.getElementById("judulKategori").textContent = "Edit kategori";
+        hapusPesanLama();
+        popupKategori.classList.add("tampil");
+      });
+    });
+
+    // ================= HAPUS (menu dan kategori) =================
+
     document.querySelectorAll(".btn-hapus").forEach(function (tombol) {
       tombol.addEventListener("click", function () {
         document.getElementById("formHapus").action = tombol.dataset.url;
+        document.getElementById("judulHapus").textContent = tombol.dataset.jenis === "kategori" ? "Hapus kategori?" : "Hapus menu?";
         document.getElementById("namaHapus").textContent = tombol.dataset.nama;
         popupHapus.classList.add("tampil");
       });
     });
 
-    document.getElementById("btnBatalHapus").addEventListener("click", function () {
-      popupHapus.classList.remove("tampil");
+    // Semua tombol Batal menutup pop up tempatnya berada
+    document.querySelectorAll(".tutup-popup").forEach(function (tombol) {
+      tombol.addEventListener("click", function () {
+        tombol.closest(".overlay").classList.remove("tampil");
+      });
     });
-
-    // Saat halaman dibuka (termasuk setelah ada error), sesuaikan kolom kategori baru
-    inputKategoriBaru.required = inputKategori.value === "baru";
 
     // Notifikasi hijau hilang sendiri setelah 3 detik
     const notif = document.getElementById("notif");

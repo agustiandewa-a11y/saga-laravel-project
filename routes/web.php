@@ -3,6 +3,7 @@
 use App\Http\Controllers\AkunKaryawanController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\KataSandiController;
+use App\Http\Controllers\KategoriController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\PelangganController;
 use App\Http\Controllers\StokController;
@@ -41,11 +42,16 @@ Route::middleware('auth')->group(function () {
             return view('owner.dashboard', ['daftarStok' => $daftarStok]);
         })->name('owner.dashboard');
 
-        // Kelola Menu (kategori baru juga ditambahkan dari sini)
+        // Kelola Menu
         Route::get('/menu', [MenuController::class, 'index'])->name('owner.menu.index');
         Route::post('/menu', [MenuController::class, 'store'])->name('owner.menu.store');
         Route::put('/menu/{menu}', [MenuController::class, 'update'])->name('owner.menu.update');
         Route::delete('/menu/{menu}', [MenuController::class, 'destroy'])->name('owner.menu.destroy');
+
+        // Kategori menu (dikelola dari tab Kategori di halaman Kelola Menu, tanpa menu sidebar sendiri)
+        Route::post('/kategori', [KategoriController::class, 'store'])->name('owner.kategori.store');
+        Route::put('/kategori/{kategori}', [KategoriController::class, 'update'])->name('owner.kategori.update');
+        Route::delete('/kategori/{kategori}', [KategoriController::class, 'destroy'])->name('owner.kategori.destroy');
 
         // Kelola Akun Karyawan (tidak ada hapus, akun cukup dinonaktifkan)
         Route::get('/karyawan', [AkunKaryawanController::class, 'index'])->name('owner.karyawan.index');

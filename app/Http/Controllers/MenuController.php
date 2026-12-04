@@ -16,8 +16,14 @@ class MenuController extends Controller
     // ===== READ: tampilkan daftar menu, 10 per halaman =====
     public function index(Request $request)
     {
+        // Tab yang sedang dibuka: "menu" (default) atau "kategori"
+        $tab = $request->query('tab') === 'kategori' ? 'kategori' : 'menu';
+
         // with('kategori') = sekalian ambil data kategori setiap menu (lewat relasi di model Menu)
-        $daftarMenu = Menu::with('kategori')->orderBy('id_menu')->paginate(self::PER_HALAMAN);
+        $daftarMenu = Menu::with('kategori')
+            ->orderBy('id_menu')
+            ->paginate(self::PER_HALAMAN)
+            ->withQueryString();
 
         // Kalau halaman yang dibuka sudah kosong (misalnya menu terakhir di halaman itu dihapus),
         // pindahkan ke halaman terakhir yang masih ada isinya
@@ -26,9 +32,10 @@ class MenuController extends Controller
         }
 
         return view('owner.menu', [
-            'daftarMenu' => $daftarMenu,
-            // Daftar kategori untuk pilihan di formulir, diambil dari tabel kategori
-            'daftarKategori' => Kategori::orderBy('id_kategori')->get(),
+            'tab'            => $tab,
+            'daftarMenu'     => $daftarMenu,
+            // Semua kategori + jumlah menunya: dipakai di tab Kategori dan di pilihan formulir menu
+            'daftarKategori' => Kategori::withCount('menu')->orderBy('id_kategori')->get(),
         ]);
     }
 
@@ -37,10 +44,7 @@ class MenuController extends Controller
     {
         $data = $this->validasi($request);
 
-        // Simpan kategori baru (kalau ada) dan menu sekaligus
-        DB::transaction(function () use ($data) {
-            Menu::create($this->siapkanKategori($data));
-        });
+        Menu::create($data);
 
         // Pindah ke halaman terakhir supaya menu baru langsung terlihat
         $halamanTerakhir = (int) ceil(Menu::count() / self::PER_HALAMAN);
@@ -55,9 +59,7 @@ class MenuController extends Controller
     {
         $data = $this->validasi($request, $menu->id_menu);
 
-        DB::transaction(function () use ($menu, $data) {
-            $menu->update($this->siapkanKategori($data));
-        });
+        $menu->update($data);
 
         return back()->with('sukses', 'Perubahan menu berhasil disimpan.');
     }
@@ -83,55 +85,29 @@ class MenuController extends Controller
     // Aturan pengecekan isi formulir (dipakai saat tambah dan edit)
     private function validasi(Request $request, ?int $idMenu = null): array
     {
-        $aturan = [
-            'nama_menu'     => ['required', 'string', 'max:100', Rule::unique('menu', 'nama_menu')->ignore($idMenu, 'id_menu')],
-            'id_kategori'   => ['required'],
-            'kategori_baru' => ['nullable', 'string', 'max:100'],
-            'harga_dasar'   => ['required', 'integer', 'min:0', 'max:99999999'],
-            'harga_jual'    => ['required', 'integer', 'min:0', 'max:99999999'],
-            'status'        => ['required', Rule::in(['tersedia', 'habis'])],
-        ];
-
-        if ($request->input('id_kategori') === 'baru') {
-            // Owner memilih "+ Tambah kategori baru": nama kategori wajib diisi dan belum boleh ada
-            $aturan['kategori_baru'] = ['required', 'string', 'max:100', Rule::unique('kategori', 'nama_kategori')];
-        } else {
-            // Owner memilih kategori yang sudah ada: nomornya harus benar-benar ada di tabel kategori
-            $aturan['id_kategori'][] = Rule::exists('kategori', 'id_kategori');
-        }
-
-        return $request->validate($aturan, [
-            'nama_menu.required'     => 'Nama menu wajib diisi.',
-            'nama_menu.max'          => 'Nama menu maksimal 100 karakter.',
-            'nama_menu.unique'       => 'Nama menu itu sudah ada.',
-            'id_kategori.required'   => 'Pilih kategori menu.',
-            'id_kategori.exists'     => 'Kategori yang dipilih tidak ditemukan.',
-            'kategori_baru.required' => 'Tulis nama kategori baru.',
-            'kategori_baru.max'      => 'Nama kategori maksimal 100 karakter.',
-            'kategori_baru.unique'   => 'Kategori itu sudah ada. Pilih saja dari daftar kategori.',
-            'harga_dasar.required'   => 'Harga dasar wajib diisi.',
-            'harga_dasar.integer'    => 'Harga dasar harus berupa angka bulat.',
-            'harga_dasar.min'        => 'Harga dasar tidak boleh kurang dari 0.',
-            'harga_dasar.max'        => 'Harga dasar terlalu besar.',
-            'harga_jual.required'    => 'Harga jual wajib diisi.',
-            'harga_jual.integer'     => 'Harga jual harus berupa angka bulat.',
-            'harga_jual.min'         => 'Harga jual tidak boleh kurang dari 0.',
-            'harga_jual.max'         => 'Harga jual terlalu besar.',
-            'status.required'        => 'Pilih status menu.',
-            'status.in'              => 'Status hanya boleh Tersedia atau Habis.',
+        return $request->validate([
+            'nama_menu'   => ['required', 'string', 'max:100', Rule::unique('menu', 'nama_menu')->ignore($idMenu, 'id_menu')],
+            // Kategori yang dipilih harus benar-benar ada di tabel kategori
+            'id_kategori' => ['required', Rule::exists('kategori', 'id_kategori')],
+            'harga_dasar' => ['required', 'integer', 'min:0', 'max:99999999'],
+            'harga_jual'  => ['required', 'integer', 'min:0', 'max:99999999'],
+            'status'      => ['required', Rule::in(['tersedia', 'habis'])],
+        ], [
+            'nama_menu.required'   => 'Nama menu wajib diisi.',
+            'nama_menu.max'        => 'Nama menu maksimal 100 karakter.',
+            'nama_menu.unique'     => 'Nama menu itu sudah ada.',
+            'id_kategori.required' => 'Pilih kategori menu.',
+            'id_kategori.exists'   => 'Kategori yang dipilih tidak ditemukan.',
+            'harga_dasar.required' => 'Harga dasar wajib diisi.',
+            'harga_dasar.integer'  => 'Harga dasar harus berupa angka bulat.',
+            'harga_dasar.min'      => 'Harga dasar tidak boleh kurang dari 0.',
+            'harga_dasar.max'      => 'Harga dasar terlalu besar.',
+            'harga_jual.required'  => 'Harga jual wajib diisi.',
+            'harga_jual.integer'   => 'Harga jual harus berupa angka bulat.',
+            'harga_jual.min'       => 'Harga jual tidak boleh kurang dari 0.',
+            'harga_jual.max'       => 'Harga jual terlalu besar.',
+            'status.required'      => 'Pilih status menu.',
+            'status.in'            => 'Status hanya boleh Tersedia atau Habis.',
         ]);
-    }
-
-    // Kalau owner menulis kategori baru: simpan dulu ke tabel kategori, lalu pakai nomornya untuk menu
-    private function siapkanKategori(array $data): array
-    {
-        if ($data['id_kategori'] === 'baru') {
-            $kategori = Kategori::create(['nama_kategori' => trim($data['kategori_baru'])]);
-            $data['id_kategori'] = $kategori->id_kategori;
-        }
-
-        unset($data['kategori_baru']);   // kolom ini tidak ada di tabel menu
-
-        return $data;
     }
 }
