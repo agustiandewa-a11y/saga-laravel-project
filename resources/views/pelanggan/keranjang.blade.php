@@ -67,9 +67,58 @@
           </div>
 
           <button type="submit" class="btn btn-lembut plg-lebar">Simpan catatan</button>
+          <!-- Tombol ini belum mengirim pesanan, hanya membuka pop up konfirmasi -->
+          <button type="button" class="btn btn-utama" id="btnPesan">
+            <i class="bi bi-send"></i>Pesan sekarang
+          </button>
         </form>
 
         <a href="{{ route('pelanggan.menu', session('meja.kode')) }}" class="plg-tautan"><i class="bi bi-arrow-left"></i>Tambah menu lain</a>
+
+        @php
+          // Menu yang habis tidak bisa dipesan
+          $adaYangHabis = collect($ringkasan['item'])->contains('tersedia', false);
+        @endphp
+
+        <!-- ===== Pop up konfirmasi pesanan (sesuai sequence Bayar Pesanan: rincian + info bayar di kasir) ===== -->
+        <div class="overlay" id="popupPesan" role="dialog" aria-modal="true" aria-labelledby="judulPesan">
+          <div class="modal plg-modal">
+            <h3 id="judulPesan">Kirim pesanan?</h3>
+
+            @if ($adaYangHabis)
+              <div class="pesan-error tampil"><i class="bi bi-exclamation-circle"></i><span>Ada menu yang sedang habis. Hapus dulu dari keranjang, lalu pesan lagi.</span></div>
+              <div class="tombol">
+                <button type="button" class="btn btn-lembut tutup-popup">Kembali</button>
+              </div>
+            @else
+              <ul class="plg-daftar">
+                @foreach ($ringkasan['item'] as $item)
+                  <li>
+                    <div>
+                      <b>{{ $item['jumlah'] }}x {{ $item['menu']->nama_menu }}</b>
+                      @if ($item['catatan'] !== '')
+                        <small>Catatan: {{ $item['catatan'] }}</small>
+                      @endif
+                    </div>
+                    <span class="plg-harga">Rp{{ number_format($item['subtotal'], 0, ',', '.') }}</span>
+                  </li>
+                @endforeach
+              </ul>
+
+              <div class="plg-total">
+                <span>Total</span>
+                <b>Rp{{ number_format($ringkasan['totalHarga'], 0, ',', '.') }}</b>
+              </div>
+              <p>Pembayaran dilakukan di kasir, tunai atau QRIS.</p>
+
+              <div class="tombol">
+                <button type="button" class="btn btn-lembut tutup-popup">Batal</button>
+                <!-- form="formKeranjang": tombol di luar formulir tetap mengirim formulir keranjang, tapi ke route pesan -->
+                <button type="submit" class="btn btn-utama" form="formKeranjang" formaction="{{ route('pelanggan.pesan') }}">Ya, kirim pesanan</button>
+              </div>
+            @endif
+          </div>
+        </div>
       @endif
 @endsection
 
@@ -93,6 +142,21 @@
         tombol.addEventListener("click", function () {
           tombol.closest("li").querySelector(".plg-angka").value = 0;
           formKeranjang.submit();
+        });
+      });
+    }
+
+    // Pesan sekarang: buka pop up konfirmasi
+    const btnPesan = document.getElementById("btnPesan");
+    const popupPesan = document.getElementById("popupPesan");
+    if (btnPesan && popupPesan) {
+      btnPesan.addEventListener("click", function () {
+        popupPesan.classList.add("tampil");
+      });
+
+      popupPesan.querySelectorAll(".tutup-popup").forEach(function (tombol) {
+        tombol.addEventListener("click", function () {
+          popupPesan.classList.remove("tampil");
         });
       });
     }

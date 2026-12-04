@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+
+class Pesanan extends Model
+{
+    // Nama tabel di database
+    protected $table = 'pesanan';
+
+    // Kunci utama tabel
+    protected $primaryKey = 'id_pesanan';
+
+    // Kolom yang boleh diisi
+    protected $fillable = [
+        'id_meja',
+        'waktu_pesan',
+        'total',
+        'status',
+    ];
+
+    // waktu_pesan dibaca sebagai tanggal-jam, supaya bisa diformat (contoh: 05/12/2026 14:30)
+    protected $casts = [
+        'waktu_pesan' => 'datetime',
+    ];
+
+    // Relasi: satu pesanan milik SATU meja
+    public function meja(): BelongsTo
+    {
+        return $this->belongsTo(Meja::class, 'id_meja', 'id_meja');
+    }
+
+    // Relasi: satu pesanan punya BANYAK baris detail (menu yang dipesan)
+    public function detail(): HasMany
+    {
+        return $this->hasMany(DetailPesanan::class, 'id_pesanan', 'id_pesanan');
+    }
+
+    // Relasi: satu pesanan punya SATU pembayaran (diisi kasir)
+    public function pembayaran(): HasOne
+    {
+        return $this->hasOne(Pembayaran::class, 'id_pesanan', 'id_pesanan');
+    }
+}

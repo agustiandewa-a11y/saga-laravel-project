@@ -1613,3 +1613,130 @@ body.plg {
   font-size: 13px;
   color: var(--merah);
 }
+/* =========================================================
+   PELANGGAN: RIWAYAT, POP UP PESAN, DAN STRUK
+   ========================================================= */
+
+/* Tombol riwayat dan nomor meja di kepala halaman */
+.plg-kanan {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+a.plg-meja {
+  text-decoration: none;
+}
+
+.plg-riwayat {
+  background: #fff;
+  color: var(--hutan);
+  border: 1px solid var(--garis);
+}
+
+/* Pop up konfirmasi pesanan bisa digulir kalau isinya panjang */
+.plg-modal {
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+/* Struk */
+.struk {
+  padding: 20px;
+}
+
+.struk-kepala {
+  text-align: center;
+  border-bottom: 1px dashed var(--garis);
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+}
+
+.struk-kepala b {
+  display: block;
+  font-family: var(--font-judul);
+  font-size: 20px;
+  color: var(--hutan);
+}
+
+.struk-kepala span {
+  font-size: 13px;
+  color: var(--abu);
+}
+
+.struk-info {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+
+.struk-info dt {
+  color: var(--abu);
+}
+
+.struk-info dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+}
+
+.struk-tabel {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.struk-tabel td {
+  padding: 6px 0;
+  vertical-align: top;
+}
+
+.struk-tabel td:last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.struk-tabel small {
+  display: block;
+  font-size: 12px;
+  color: var(--abu);
+}
+
+.struk-garis td {
+  border-top: 1px dashed var(--garis);
+  padding-top: 10px;
+}
+
+.struk-penutup {
+  text-align: center;
+  font-size: 13px;
+  color: var(--abu);
+  margin-top: 14px;
+}
+
+.struk-tombol {
+  margin-top: 16px;
+}
+
+.struk-tombol .btn {
+  width: 100%;
+}
+
+/* Saat struk dicetak: tahapan, tombol, dan kepala kanan disembunyikan */
+@media print {
+  .plg-tahapan,
+  .plg-kanan,
+  .struk-tombol {
+    display: none;
+  }
+
+  .plg-wadah {
+    padding: 0;
+  }
+
+  .struk {
+    border: none;
+  }
+}
