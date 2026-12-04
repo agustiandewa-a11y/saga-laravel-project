@@ -1740,3 +1740,64 @@ a.plg-meja {
     border: none;
   }
 }
+/* =========================================================
+   KARYAWAN: PESANAN MASUK DAN PEMBAYARAN
+   ========================================================= */
+
+/* Tombol berbentuk link (Proses bayar, Muat ulang, Kembali) tanpa garis bawah */
+a.btn-kecil,
+a.btn {
+  text-decoration: none;
+}
+
+/* Daftar menu di dalam tabel pesanan */
+.item-pesanan {
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.item-pesanan small,
+.item-catatan {
+  display: block;
+  font-size: 12px;
+  color: var(--abu);
+}
+
+/* Pilihan metode tunai / QRIS */
+.pilih-metode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.metode-opsi {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--garis);
+  border-radius: 10px;
+  background: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.metode-opsi:has(input:checked) {
+  border-color: var(--hutan);
+  background: var(--daun-muda);
+  color: var(--hutan);
+}
+
+/* Kembalian dan centang Mojoo */
+.kembalian {
+  margin: 12px 0 4px;
+}
+
+.cek-mojoo {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 14px;
+  margin: 12px 0;
+}

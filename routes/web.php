@@ -6,7 +6,9 @@ use App\Http\Controllers\KataSandiController;
 use App\Http\Controllers\KategoriController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\PelangganController;
+use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\StokController;
+use App\Http\Controllers\StokKeluarController;
 use App\Models\Stok;
 use Illuminate\Support\Facades\Route;
 
@@ -24,8 +26,6 @@ Route::post('/pesanan', [PelangganController::class, 'pesan'])->middleware('thro
 Route::get('/pesanan/{pesanan}', [PelangganController::class, 'status'])->name('pelanggan.status');
 Route::get('/pesanan/{pesanan}/struk', [PelangganController::class, 'struk'])->name('pelanggan.struk');
 Route::get('/riwayat', [PelangganController::class, 'riwayat'])->name('pelanggan.riwayat');
-Route::post('/pesanan', [PelangganController::class, 'pesan'])->middleware('throttle:10,1')->name('pelanggan.pesan');
-Route::get('/pesanan/{pesanan}', [PelangganController::class, 'status'])->name('pelanggan.status');
 
 // ===== Hanya untuk yang BELUM login =====
 Route::middleware('guest')->group(function () {
@@ -76,10 +76,25 @@ Route::middleware('auth')->group(function () {
         Route::put('/ubah-sandi', [KataSandiController::class, 'simpan'])->name('owner.sandi.simpan');
     });
 
-    // Halaman karyawan (sementara, dibuat lengkap nanti)
+      // Halaman karyawan (harus login DAN berperan karyawan)
     Route::middleware('peran:karyawan')->prefix('karyawan')->group(function () {
-        Route::get('/', function () {
-            return view('karyawan.beranda');
-        })->name('karyawan.beranda');
+        // Pesanan masuk (halaman utama karyawan) dan pembayaran di kasir
+        Route::get('/', [PembayaranController::class, 'index'])->name('karyawan.beranda');
+        Route::get('/pesanan/{pesanan}/bayar', [PembayaranController::class, 'show'])->name('karyawan.bayar');
+        Route::post('/pesanan/{pesanan}/bayar', [PembayaranController::class, 'store'])->name('karyawan.bayar.simpan');
+        Route::post('/pesanan/{pesanan}/selesai', [PembayaranController::class, 'selesai'])->name('karyawan.selesai');
+    });
+
+        // Halaman karyawan (harus login DAN berperan karyawan)
+    Route::middleware('peran:karyawan')->prefix('karyawan')->group(function () {
+        // Pesanan masuk (halaman utama karyawan) dan pembayaran di kasir
+        Route::get('/', [PembayaranController::class, 'index'])->name('karyawan.beranda');
+        Route::get('/pesanan/{pesanan}/bayar', [PembayaranController::class, 'show'])->name('karyawan.bayar');
+        Route::post('/pesanan/{pesanan}/bayar', [PembayaranController::class, 'store'])->name('karyawan.bayar.simpan');
+        Route::post('/pesanan/{pesanan}/selesai', [PembayaranController::class, 'selesai'])->name('karyawan.selesai');
+
+        // Catat stok keluar
+        Route::get('/stok-keluar', [StokKeluarController::class, 'index'])->name('karyawan.stok.keluar');
+        Route::post('/stok-keluar', [StokKeluarController::class, 'store'])->name('karyawan.stok.keluar.simpan');
     });
 });

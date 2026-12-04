@@ -1,0 +1,47 @@
+{{-- Tabel pesanan untuk halaman karyawan.
+     $daftar = kumpulan pesanan, $jenis = 'bayar' (tombol Proses bayar) atau 'selesai' (tombol Tandai selesai) --}}
+<table class="tabel">
+  <thead>
+    <tr>
+      <th>No. pesanan</th>
+      <th>Meja</th>
+      <th>Waktu</th>
+      <th>Menu</th>
+      <th>Total</th>
+      <th>Aksi</th>
+    </tr>
+  </thead>
+  <tbody>
+    @forelse ($daftar as $pesanan)
+      <tr>
+        <td><b>#{{ $pesanan->id_pesanan }}</b></td>
+        <td>{{ $pesanan->meja->nomor_meja }}</td>
+        <td>{{ $pesanan->waktu_pesan->format('H:i') }}</td>
+        <td>
+          @foreach ($pesanan->detail as $detail)
+            <div class="item-pesanan">
+              {{ $detail->jumlah }}x {{ $detail->menu->nama_menu }}
+              @if ($detail->catatan)
+                <small>Catatan: {{ $detail->catatan }}</small>
+              @endif
+            </div>
+          @endforeach
+        </td>
+        <td>Rp{{ number_format($pesanan->total, 0, ',', '.') }}</td>
+        <td>
+          @if ($jenis === 'bayar')
+            <a href="{{ route('karyawan.bayar', $pesanan) }}" class="btn-kecil"><i class="bi bi-cash-coin"></i>Proses bayar</a>
+          @else
+            <button type="button" class="btn-kecil btn-selesai"
+              data-url="{{ route('karyawan.selesai', $pesanan) }}"
+              data-nomor="{{ $pesanan->id_pesanan }}"><i class="bi bi-check2-circle"></i>Tandai selesai</button>
+          @endif
+        </td>
+      </tr>
+    @empty
+      <tr>
+        <td colspan="6" class="kosong">Belum ada pesanan.</td>
+      </tr>
+    @endforelse
+  </tbody>
+</table>
