@@ -1,15 +1,16 @@
 <?php
 
-use App\Http\Controllers\TransaksiController;
 use App\Http\Controllers\AkunKaryawanController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\KataSandiController;
 use App\Http\Controllers\KategoriController;
+use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\PelangganController;
 use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\StokController;
 use App\Http\Controllers\StokKeluarController;
+use App\Http\Controllers\TransaksiController;
 use App\Models\Stok;
 use Illuminate\Support\Facades\Route;
 
@@ -61,6 +62,9 @@ Route::middleware('auth')->group(function () {
         Route::delete('/kategori/{kategori}', [KategoriController::class, 'destroy'])->name('owner.kategori.destroy');
                 // Daftar Transaksi
         Route::get('/transaksi', [TransaksiController::class, 'index'])->name('owner.transaksi');
+
+        // Laporan Keuangan
+        Route::get('/laporan', [LaporanController::class, 'index'])->name('owner.laporan');
         
         // Kelola Akun Karyawan (tidak ada hapus, akun cukup dinonaktifkan)
         Route::get('/karyawan', [AkunKaryawanController::class, 'index'])->name('owner.karyawan.index');

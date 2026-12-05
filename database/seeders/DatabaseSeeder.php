@@ -14,7 +14,7 @@ class DatabaseSeeder extends Seeder
 
         // ===== 1. Akun (password otomatis di-hash bcrypt oleh model User) =====
         // Password ini hanya untuk testing. Setelah login, ganti lewat menu Ubah Kata Sandi.
-        User::create(['nama' => 'Owner Cafe Saga', 'username' => 'owner',     'password' => 'owner123',    'peran' => 'owner',    'status' => 'aktif']);
+        User::create(['nama' => 'Ravi Faiqz', 'username' => 'owner',     'password' => 'owner123',    'peran' => 'owner',    'status' => 'aktif']);
         User::create(['nama' => 'Yufita',          'username' => 'yufita',    'password' => 'karyawan123', 'peran' => 'karyawan', 'status' => 'aktif']);
         User::create(['nama' => 'Karyawan 2',      'username' => 'karyawan2', 'password' => 'karyawan123', 'peran' => 'karyawan', 'status' => 'aktif']);
         User::create(['nama' => 'Akun Nonaktif',   'username' => 'nonaktif',  'password' => 'karyawan123', 'peran' => 'karyawan', 'status' => 'nonaktif']);
