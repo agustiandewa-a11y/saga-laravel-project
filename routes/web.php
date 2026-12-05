@@ -8,6 +8,7 @@ use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\PelangganController;
 use App\Http\Controllers\PembayaranController;
+use App\Http\Controllers\QrMejaController;
 use App\Http\Controllers\StokController;
 use App\Http\Controllers\StokKeluarController;
 use App\Http\Controllers\TransaksiController;
@@ -65,6 +66,9 @@ Route::middleware('auth')->group(function () {
 
         // Laporan Keuangan
         Route::get('/laporan', [LaporanController::class, 'index'])->name('owner.laporan');
+
+                // QR Meja
+        Route::get('/qr-meja', [QrMejaController::class, 'index'])->name('owner.qr');
         
         // Kelola Akun Karyawan (tidak ada hapus, akun cukup dinonaktifkan)
         Route::get('/karyawan', [AkunKaryawanController::class, 'index'])->name('owner.karyawan.index');

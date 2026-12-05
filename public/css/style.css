@@ -2070,3 +2070,59 @@ a.btn {
     text-decoration: underline;
   }
 }
+/* =========================================================
+   QR MEJA: KARTU QR DAN TAMPILAN CETAK
+   ========================================================= */
+.grid-qr {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.kartu-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid var(--garis);
+  border-radius: var(--radius);
+  text-align: center;
+  font-size: 13px;
+  color: var(--abu);
+}
+
+.kartu-qr .merek-qr {
+  font-family: var(--font-judul);
+  font-size: 18px;
+  color: var(--hutan);
+}
+
+.kartu-qr .nomor-qr {
+  font-family: var(--font-judul);
+  font-size: 22px;
+  color: var(--arang);
+}
+
+.gambar-qr {
+  width: 160px;
+  height: 160px;
+}
+
+@media print {
+  .alamat-qr {
+    display: none;
+  }
+
+  .grid-qr {
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 0;
+  }
+
+  .kartu-qr {
+    border: 2px dashed var(--abu);
+    break-inside: avoid;
+  }
+}
