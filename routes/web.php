@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\TransaksiController;
 use App\Http\Controllers\AkunKaryawanController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\KataSandiController;
@@ -58,7 +59,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/kategori', [KategoriController::class, 'store'])->name('owner.kategori.store');
         Route::put('/kategori/{kategori}', [KategoriController::class, 'update'])->name('owner.kategori.update');
         Route::delete('/kategori/{kategori}', [KategoriController::class, 'destroy'])->name('owner.kategori.destroy');
-
+                // Daftar Transaksi
+        Route::get('/transaksi', [TransaksiController::class, 'index'])->name('owner.transaksi');
+        
         // Kelola Akun Karyawan (tidak ada hapus, akun cukup dinonaktifkan)
         Route::get('/karyawan', [AkunKaryawanController::class, 'index'])->name('owner.karyawan.index');
         Route::post('/karyawan', [AkunKaryawanController::class, 'store'])->name('owner.karyawan.store');
