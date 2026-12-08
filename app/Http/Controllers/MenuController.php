@@ -10,18 +10,24 @@ use Illuminate\Validation\Rule;
 
 class MenuController extends Controller
 {
-    // Jumlah menu per halaman (permintaan dosen)
+    // Jumlah data per halaman (permintaan dosen)
     private const PER_HALAMAN = 10;
 
-    // ===== READ: tampilkan daftar menu, 10 per halaman =====
-        // ===== READ: tampilkan daftar menu dan daftar kategori, 10 per halaman =====
+    // ===== READ: tampilkan daftar menu, 10 per halaman (bisa dicari) =====
     public function index(Request $request)
     {
         // Tab yang sedang dibuka: "menu" (default) atau "kategori"
         $tab = $request->query('tab') === 'kategori' ? 'kategori' : 'menu';
 
+        // Kata kunci dari kotak "Cari menu" (kosong = tampilkan semua menu)
+        $cari = mb_substr(trim((string) $request->query('cari', '')), 0, 100);
+
         // with('kategori') = sekalian ambil data kategori setiap menu (lewat relasi di model Menu)
         $daftarMenu = Menu::with('kategori')
+            // when() = filter ini hanya dipakai kalau owner mengetik sesuatu
+            ->when($cari !== '', function ($query) use ($cari) {
+                $query->where('nama_menu', 'like', '%' . $cari . '%');
+            })
             ->orderBy('id_menu')
             ->paginate(self::PER_HALAMAN)
             ->withQueryString();
@@ -29,10 +35,13 @@ class MenuController extends Controller
         // Kalau halaman yang dibuka sudah kosong (misalnya menu terakhir di halaman itu dihapus),
         // pindahkan ke halaman terakhir yang masih ada isinya
         if ($daftarMenu->isEmpty() && $daftarMenu->currentPage() > 1) {
-            return redirect()->route('owner.menu.index', ['page' => $daftarMenu->lastPage()]);
+            return redirect()->route('owner.menu.index', [
+                'page' => $daftarMenu->lastPage(),
+                'cari' => $cari !== '' ? $cari : null,
+            ]);
         }
 
-        // Tabel di tab Kategori: 10 per halaman, dengan nomor halaman sendiri (halaman_kategori)
+        // Tab Kategori: 10 kategori per halaman (pindah halaman lewat ?halaman_kategori=)
         $halamanKategori = Kategori::withCount('menu')
             ->orderBy('id_kategori')
             ->paginate(self::PER_HALAMAN, ['*'], 'halaman_kategori')
@@ -40,9 +49,10 @@ class MenuController extends Controller
 
         return view('owner.menu', [
             'tab'             => $tab,
+            'cari'            => $cari,
             'daftarMenu'      => $daftarMenu,
             'halamanKategori' => $halamanKategori,
-            // Semua kategori (tanpa dibagi halaman) untuk pilihan kategori di formulir menu
+            // Semua kategori: dipakai di pilihan kategori pada formulir menu
             'daftarKategori'  => Kategori::orderBy('id_kategori')->get(),
         ]);
     }
@@ -69,6 +79,7 @@ class MenuController extends Controller
 
         $menu->update($data);
 
+        // back() = kembali ke halaman sebelumnya, termasuk hasil pencariannya
         return back()->with('sukses', 'Perubahan menu berhasil disimpan.');
     }
 

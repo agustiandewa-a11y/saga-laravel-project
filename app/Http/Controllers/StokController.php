@@ -13,24 +13,62 @@ class StokController extends Controller
 {
     private const PER_HALAMAN = 10;
 
-    // ===== READ: daftar bahan dan riwayat stok =====
-    public function index()
+    // ===== READ: daftar bahan dan riwayat stok per minggu =====
+    public function index(Request $request)
     {
-        // Tabel 1: daftar bahan baku (pindah halaman lewat ?page=)
+        // Tabel 1: daftar bahan baku, urut abjad (pindah halaman lewat ?page=)
         $daftarStok = Stok::orderBy('nama_bahan')
             ->paginate(self::PER_HALAMAN)
             ->withQueryString();
 
-        // Tabel 2: riwayat stok masuk/keluar terbaru (pindah halaman lewat ?halaman_riwayat=)
+        // ----- Minggu yang ditampilkan -----
+        // 0 = minggu ini (default), -1 = minggu lalu, -2 = dua minggu lalu, dan seterusnya.
+        // Tidak bisa lebih dari 0 karena minggu depan belum ada riwayatnya.
+        $minggu = (int) $request->query('minggu', 0);
+        $minggu = max(-520, min(0, $minggu));
+
+        // Senin sampai Minggu dari minggu yang dipilih
+        $mulai  = now()->startOfWeek(Carbon::MONDAY)->addWeeks($minggu);
+        $sampai = $mulai->copy()->endOfWeek(Carbon::SUNDAY);
+
+        // Kata kunci nama bahan, misalnya "matcha" (maksimal 100 huruf)
+        $cari = mb_substr(trim((string) $request->query('cari', '')), 0, 100);
+
+        // Tabel 2: riwayat stok minggu itu (pindah halaman lewat ?halaman_riwayat=)
         $daftarRiwayat = RiwayatStok::with(['stok', 'user'])
-            ->orderByDesc('tanggal')
-            ->orderByDesc('id_riwayat')
+            // join ke tabel stok supaya bisa dicari dan diurutkan berdasarkan nama bahan
+            ->select('riwayat_stok.*')
+            ->join('stok', 'stok.id_stok', '=', 'riwayat_stok.id_stok')
+            ->whereBetween('riwayat_stok.tanggal', [$mulai, $sampai])
+            ->when($cari !== '', function ($query) use ($cari) {
+                $query->where('stok.nama_bahan', 'like', '%' . $cari . '%');
+            })
+            // Urut abjad nama bahan, lalu yang paling baru di atas
+            ->orderBy('stok.nama_bahan')
+            ->orderByDesc('riwayat_stok.tanggal')
+            ->orderByDesc('riwayat_stok.id_riwayat')
             ->paginate(self::PER_HALAMAN, ['*'], 'halaman_riwayat')
             ->withQueryString();
+
+        // Tulisan minggu, contoh: "minggu ini (7 Des sampai 13 Des 2026)"
+        $rentang = $mulai->locale('id')->translatedFormat('j M') . ' sampai '
+            . $sampai->locale('id')->translatedFormat('j M Y');
+
+        if ($minggu === 0) {
+            $teksMinggu = 'minggu ini (' . $rentang . ')';
+        } elseif ($minggu === -1) {
+            $teksMinggu = 'minggu lalu (' . $rentang . ')';
+        } else {
+            $teksMinggu = 'minggu ' . $rentang;
+        }
 
         return view('owner.stok', [
             'daftarStok'    => $daftarStok,
             'daftarRiwayat' => $daftarRiwayat,
+            'minggu'        => $minggu,
+            'cari'          => $cari,
+            'rentang'       => $rentang,
+            'teksMinggu'    => $teksMinggu,
         ]);
     }
 

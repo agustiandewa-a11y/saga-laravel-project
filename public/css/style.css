@@ -2126,3 +2126,53 @@ a.btn {
     break-inside: avoid;
   }
 }
+/* ===== KELOLA STOK: filter riwayat dan status menipis ===== */
+.filter-riwayat {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.filter-riwayat .field {
+  margin-bottom: 0;
+}
+.status.menipis {
+  background: #fdf0d5;
+  color: #9a6100;
+}
+/* ===== KOTAK CARI (Kelola Menu dan Kelola Stok) ===== */
+.kotak-cari {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+  max-width: 360px;
+}
+.kotak-cari i {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #8a8a8a;
+  pointer-events: none;
+}
+.kotak-cari .input {
+  width: 100%;
+  padding-left: 36px;
+}
+.info-cari {
+  margin: 4px 0 10px;
+  font-size: 14px;
+}
+
+/* ===== KELOLA STOK: tombol pindah minggu ===== */
+.navigasi-minggu {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.rentang-minggu {
+  font-size: 15px;
+}

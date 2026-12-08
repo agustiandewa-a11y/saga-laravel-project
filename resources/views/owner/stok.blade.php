@@ -41,8 +41,11 @@
                 <td>{{ \App\Models\Stok::angka($stok->jumlah) }} {{ $stok->satuan }}</td>
                 <td>{{ \App\Models\Stok::angka($stok->batas_minimum) }} {{ $stok->satuan }}</td>
                 <td>
-                  @if ($stok->menipis())
-                    <span class="status habis">Menipis</span>
+                  <!-- 3 status: Habis (stok 0), Menipis (sampai batas minimum), Aman (di atas batas) -->
+                  @if ((float) $stok->jumlah <= 0)
+                    <span class="status habis">Habis</span>
+                  @elseif ($stok->menipis())
+                    <span class="status menipis">Menipis</span>
                   @else
                     <span class="status ada">Aman</span>
                   @endif
@@ -75,9 +78,43 @@
         @include('partials.halaman', ['data' => $daftarStok, 'satuan' => 'bahan'])
       </section>
 
-      <!-- ===== Tabel 2: riwayat stok masuk dan keluar ===== -->
+      <!-- ===== Tabel 2: riwayat stok per minggu ===== -->
       <section class="panel jarak-panel">
         <div class="judul-panel"><h3>Riwayat stok</h3></div>
+
+        <!-- ===== navigasi-minggu: tombol pindah minggu (hapus blok ini kalau cukup minggu ini saja) ===== -->
+        <div class="navigasi-minggu">
+          <a href="{{ route('owner.stok.index', ['page' => $daftarStok->currentPage(), 'minggu' => $minggu - 1, 'cari' => $cari !== '' ? $cari : null]) }}"
+            class="btn btn-lembut btn-auto"><i class="bi bi-chevron-left"></i>Minggu sebelumnya</a>
+          <b class="rentang-minggu">{{ $rentang }}</b>
+          @if ($minggu < 0)
+            <a href="{{ route('owner.stok.index', ['page' => $daftarStok->currentPage(), 'minggu' => $minggu + 1, 'cari' => $cari !== '' ? $cari : null]) }}"
+              class="btn btn-lembut btn-auto">Minggu berikutnya<i class="bi bi-chevron-right"></i></a>
+          @endif
+        </div>
+        <!-- ===== akhir navigasi-minggu ===== -->
+
+        <!-- Cari bahan: langsung jalan saat diketik (tanpa tombol) -->
+        <form method="GET" action="{{ route('owner.stok.index') }}" class="filter-riwayat" id="formFilter">
+          <!-- Supaya tabel bahan baku dan minggu yang dilihat tidak berubah saat mencari -->
+          <input type="hidden" name="page" value="{{ $daftarStok->currentPage() }}">
+          <input type="hidden" name="minggu" value="{{ $minggu }}">
+
+          <div class="field">
+            <label for="filterCari">Cari bahan</label>
+            <div class="kotak-cari">
+              <i class="bi bi-search"></i>
+              <input type="search" name="cari" id="filterCari" class="input" maxlength="100"
+                value="{{ $cari }}" placeholder="contoh: matcha">
+            </div>
+          </div>
+        </form>
+
+        <p class="info-cari">
+          Menampilkan riwayat {{ $teksMinggu }}@if ($cari !== '') untuk bahan "<b>{{ $cari }}</b>"@endif:
+          {{ $daftarRiwayat->total() }} catatan.
+        </p>
+
         <table class="tabel">
           <thead>
             <tr>
@@ -92,7 +129,7 @@
           <tbody>
             @forelse ($daftarRiwayat as $riwayat)
               <tr>
-                <td>{{ $riwayat->tanggal->locale('id')->translatedFormat('j M Y, H.i') }}</td>
+                <td>{{ $riwayat->tanggal->locale('id')->translatedFormat('D, j M Y, H.i') }}</td>
                 <td><b>{{ $riwayat->stok->nama_bahan }}</b></td>
                 <td>
                   @if ($riwayat->jenis === 'masuk')
@@ -107,7 +144,13 @@
               </tr>
             @empty
               <tr>
-                <td colspan="6" class="kosong">Belum ada riwayat stok.</td>
+                <td colspan="6" class="kosong">
+                  @if ($cari !== '')
+                    Tidak ada riwayat untuk bahan "{{ $cari }}" pada {{ $teksMinggu }}.
+                  @else
+                    Belum ada stok masuk atau keluar pada {{ $teksMinggu }}.
+                  @endif
+                </td>
               </tr>
             @endforelse
           </tbody>
@@ -254,6 +297,26 @@
     function hapusPesanLama() {
       document.querySelectorAll(".pesan-lama").forEach(function (p) { p.remove(); });
     }
+
+    // ================= CARI BAHAN (tanpa tombol) =================
+
+    const formFilter = document.getElementById("formFilter");
+    const filterCari = document.getElementById("filterCari");
+
+    // Ketik nama bahan = tunggu sebentar setelah berhenti mengetik, lalu langsung cari
+    let jedaCari;
+    filterCari.addEventListener("input", function () {
+      clearTimeout(jedaCari);
+      jedaCari = setTimeout(function () { formFilter.submit(); }, 600);
+    });
+
+    // Setelah halaman dimuat ulang karena pencarian, kursor kembali ke kotak cari
+    @if ($cari !== '')
+      filterCari.focus();
+      filterCari.setSelectionRange(filterCari.value.length, filterCari.value.length);
+    @endif
+
+    // ================= BAHAN =================
 
     // ===== Tambah bahan =====
     document.getElementById("btnTambah").addEventListener("click", function () {

@@ -32,39 +32,54 @@
               <select name="id_stok" id="inputBahan" class="input" required>
                 <option value="">Pilih bahan</option>
                 @foreach ($daftarStok as $stok)
-                  <option value="{{ $stok->id_stok }}" data-satuan="{{ $stok->satuan }}" @selected(old('id_stok') == $stok->id_stok)>
-                    {{ $stok->nama_bahan }} (sisa {{ \App\Models\Stok::angka($stok->jumlah) }} {{ $stok->satuan }})
+                  <!-- Bahan yang sudah habis tidak bisa dipilih -->
+                  <option value="{{ $stok->id_stok }}" data-satuan="{{ $stok->satuan }}"
+                    @selected(old('id_stok') == $stok->id_stok)
+                    @disabled((float) $stok->jumlah <= 0)>
+                    {{ $stok->nama_bahan }}
+                    @if ((float) $stok->jumlah <= 0)
+                      (habis)
+                    @else
+                      (sisa {{ \App\Models\Stok::angka($stok->jumlah) }} {{ $stok->satuan }})
+                    @endif
                   </option>
                 @endforeach
               </select>
             </div>
 
-            <div class="dua-isian">
-              <div class="field">
-                <label for="inputJumlah">Jumlah keluar <span id="teksSatuan"></span></label>
-                <input type="number" name="jumlah" id="inputJumlah" class="input" min="0" step="any" required
-                  value="{{ old('jumlah') }}" placeholder="contoh: 2">
-              </div>
-              <div class="field">
-                <label for="inputTanggal">Tanggal</label>
-                <input type="date" name="tanggal" id="inputTanggal" class="input" required
-                  value="{{ old('tanggal', now()->toDateString()) }}" max="{{ now()->toDateString() }}">
-              </div>
+            <div class="field">
+              <label for="inputJumlah">Jumlah keluar <span id="teksSatuan"></span></label>
+              <input type="number" name="jumlah" id="inputJumlah" class="input" min="0" step="any" required
+                value="{{ old('jumlah') }}" placeholder="contoh: 1">
             </div>
 
             <div class="field">
-              <label for="inputKeterangan">Keterangan</label>
-              <input type="text" name="keterangan" id="inputKeterangan" class="input" maxlength="255"
-                value="{{ old('keterangan') }}" placeholder="contoh: dipakai untuk produksi, bahan rusak">
+              <label for="inputPilihanKeterangan">Keterangan</label>
+              <select name="pilihan_keterangan" id="inputPilihanKeterangan" class="input" required>
+                <option value="">Pilih keterangan</option>
+                @foreach ($pilihanKeterangan as $pilihan)
+                  <option value="{{ $pilihan }}" @selected(old('pilihan_keterangan') === $pilihan)>{{ $pilihan }}</option>
+                @endforeach
+              </select>
             </div>
+
+            <!-- Kotak isi sendiri: hanya muncul kalau memilih "Lainnya" -->
+            <div class="field" id="fieldKeteranganLain" @if (old('pilihan_keterangan') !== 'Lainnya') hidden @endif>
+              <label for="inputKeteranganLain">Tulis keterangan</label>
+              <input type="text" name="keterangan_lain" id="inputKeteranganLain" class="input" maxlength="200"
+                value="{{ old('keterangan_lain') }}" placeholder="contoh: dipinjam untuk acara">
+            </div>
+
+            <p class="bantuan">Catat stok keluar saat satu kemasan sudah habis dipakai, atau saat bahan rusak dan terbuang. Tanggal dan jam dicatat otomatis.</p>
 
             <button type="submit" class="btn btn-utama">Simpan stok keluar</button>
           </form>
         </section>
 
-        <!-- ===== Kanan: sisa stok saat ini ===== -->
+        <!-- ===== Kanan: bahan yang perlu dilaporkan ke owner ===== -->
         <section class="panel">
-          <div class="judul-panel"><h3>Sisa stok</h3></div>
+          <div class="judul-panel"><h3>Stok perlu dilaporkan</h3></div>
+          <p class="bantuan">Bahan di bawah ini menipis atau habis. Kabari owner supaya segera dibeli.</p>
           <table class="tabel">
             <thead>
               <tr>
@@ -74,17 +89,21 @@
               </tr>
             </thead>
             <tbody>
-              @forelse ($daftarStok as $stok)
+              @forelse ($stokPerluLapor as $stok)
                 <tr>
                   <td><b>{{ $stok->nama_bahan }}</b></td>
                   <td>{{ \App\Models\Stok::angka($stok->jumlah) }} {{ $stok->satuan }}</td>
                   <td>
-                    <span class="status {{ $stok->menipis() ? 'habis' : 'ada' }}">{{ $stok->menipis() ? 'Menipis' : 'Aman' }}</span>
+                    @if ((float) $stok->jumlah <= 0)
+                      <span class="status habis">Habis</span>
+                    @else
+                      <span class="status menipis">Menipis</span>
+                    @endif
                   </td>
                 </tr>
               @empty
                 <tr>
-                  <td colspan="3" class="kosong">Belum ada bahan. Owner menambahkannya di Kelola Stok.</td>
+                  <td colspan="3" class="kosong">Semua stok masih aman.</td>
                 </tr>
               @endforelse
             </tbody>
@@ -126,7 +145,7 @@
 
 @section('script')
   <script>
-    // Tampilkan satuan bahan yang dipilih di samping label jumlah, contoh: "Jumlah keluar (kg)"
+    // Tampilkan satuan bahan yang dipilih di samping label jumlah, contoh: "Jumlah keluar (kaleng)"
     const inputBahan = document.getElementById("inputBahan");
     const teksSatuan = document.getElementById("teksSatuan");
 
@@ -137,6 +156,20 @@
 
     inputBahan.addEventListener("change", tampilkanSatuan);
     tampilkanSatuan();
+
+    // Kotak "Tulis keterangan" muncul hanya kalau memilih "Lainnya"
+    const inputPilihan     = document.getElementById("inputPilihanKeterangan");
+    const fieldLain        = document.getElementById("fieldKeteranganLain");
+    const inputKeteranganLain = document.getElementById("inputKeteranganLain");
+
+    function aturKeteranganLain() {
+      const lainnya = inputPilihan.value === "Lainnya";
+      fieldLain.hidden = !lainnya;
+      inputKeteranganLain.required = lainnya;
+      if (lainnya) inputKeteranganLain.focus();
+    }
+
+    inputPilihan.addEventListener("change", aturKeteranganLain);
 
     // Notifikasi hijau hilang sendiri setelah 4 detik
     const notif = document.getElementById("notif");
