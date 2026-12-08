@@ -19,16 +19,16 @@
         <img src="{{ asset('Aset/logo-saga.png') }}" alt="Logo Cafe Saga">
         <div><b>Cafe Saga</b><span>Owner</span></div>
       </div>
-      <nav class="nav">
+            <nav class="nav">
         <a href="{{ route('owner.dashboard') }}" class="{{ request()->routeIs('owner.dashboard') ? 'aktif' : '' }}"><i class="bi bi-grid"></i>Dashboard</a>
-        <a href="{{ route('owner.menu.index') }}" class="{{ request()->routeIs('owner.menu.*') ? 'aktif' : '' }}"><i class="bi bi-cup-hot"></i>Kelola Menu</a>
         <a href="{{ route('owner.transaksi') }}" class="{{ request()->routeIs('owner.transaksi') ? 'aktif' : '' }}"><i class="bi bi-receipt"></i>Daftar Transaksi</a>
         <a href="{{ route('owner.laporan') }}" class="{{ request()->routeIs('owner.laporan') ? 'aktif' : '' }}"><i class="bi bi-bar-chart"></i>Laporan Keuangan</a>
-        <a href="{{ route('owner.karyawan.index') }}" class="{{ request()->routeIs('owner.karyawan.*') ? 'aktif' : '' }}"><i class="bi bi-people"></i>Kelola Akun Karyawan</a>
+        <a href="{{ route('owner.menu.index') }}" class="{{ request()->routeIs('owner.menu.*') ? 'aktif' : '' }}"><i class="bi bi-cup-hot"></i>Kelola Menu</a>
         <a href="{{ route('owner.stok.index') }}" class="{{ request()->routeIs('owner.stok.*') ? 'aktif' : '' }}"><i class="bi bi-box-seam"></i>Kelola Stok</a>
+        <a href="{{ route('owner.karyawan.index') }}" class="{{ request()->routeIs('owner.karyawan.*') ? 'aktif' : '' }}"><i class="bi bi-people"></i>Kelola Akun Karyawan</a>
         <a href="{{ route('owner.qr') }}" class="{{ request()->routeIs('owner.qr') ? 'aktif' : '' }}"><i class="bi bi-qr-code"></i>QR Meja</a>
-        <a href="{{ route('owner.sandi') }}" class="{{ request()->routeIs('owner.sandi*') ? 'aktif' : '' }}"><i class="bi bi-lock"></i>Ubah Kata Sandi</a>
         <div class="pisah"></div>
+        <a href="{{ route('owner.sandi') }}" class="{{ request()->routeIs('owner.sandi*') ? 'aktif' : '' }}"><i class="bi bi-lock"></i>Ubah Kata Sandi</a>
         <a href="#" id="btnLogout"><i class="bi bi-box-arrow-left"></i>Logout</a>
       </nav>
       <div class="hiasan" aria-hidden="true"><span class="daun kiri-atas"></span></div>
