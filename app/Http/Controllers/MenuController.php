@@ -14,6 +14,7 @@ class MenuController extends Controller
     private const PER_HALAMAN = 10;
 
     // ===== READ: tampilkan daftar menu, 10 per halaman =====
+        // ===== READ: tampilkan daftar menu dan daftar kategori, 10 per halaman =====
     public function index(Request $request)
     {
         // Tab yang sedang dibuka: "menu" (default) atau "kategori"
@@ -31,11 +32,18 @@ class MenuController extends Controller
             return redirect()->route('owner.menu.index', ['page' => $daftarMenu->lastPage()]);
         }
 
+        // Tabel di tab Kategori: 10 per halaman, dengan nomor halaman sendiri (halaman_kategori)
+        $halamanKategori = Kategori::withCount('menu')
+            ->orderBy('id_kategori')
+            ->paginate(self::PER_HALAMAN, ['*'], 'halaman_kategori')
+            ->withQueryString();
+
         return view('owner.menu', [
-            'tab'            => $tab,
-            'daftarMenu'     => $daftarMenu,
-            // Semua kategori + jumlah menunya: dipakai di tab Kategori dan di pilihan formulir menu
-            'daftarKategori' => Kategori::withCount('menu')->orderBy('id_kategori')->get(),
+            'tab'             => $tab,
+            'daftarMenu'      => $daftarMenu,
+            'halamanKategori' => $halamanKategori,
+            // Semua kategori (tanpa dibagi halaman) untuk pilihan kategori di formulir menu
+            'daftarKategori'  => Kategori::orderBy('id_kategori')->get(),
         ]);
     }
 

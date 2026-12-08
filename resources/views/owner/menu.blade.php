@@ -92,9 +92,9 @@
               </tr>
             </thead>
             <tbody>
-              @forelse ($daftarKategori as $kategori)
+                @forelse ($halamanKategori as $kategori)
                 <tr>
-                  <td>{{ $loop->iteration }}</td>
+                  <td>{{ $halamanKategori->firstItem() + $loop->index }}</td>
                   <td><b>{{ $kategori->nama_kategori }}</b></td>
                   <td>{{ $kategori->menu_count }} menu</td>
                   <td>
@@ -115,6 +115,7 @@
               @endforelse
             </tbody>
           </table>
+          @include('partials.halaman', ['data' => $halamanKategori, 'satuan' => 'kategori'])
           <p class="bantuan">Kategori yang masih dipakai menu tidak bisa dihapus.</p>
         </section>
       @endif

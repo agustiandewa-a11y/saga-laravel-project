@@ -141,7 +141,21 @@
             <tbody>
               <tr><td>Tunai</td><td>{{ $rekap['jmlTunai'] }}</td><td>{{ $rp($rekap['tunai']) }}</td></tr>
               <tr><td>QRIS (via Mojoo)</td><td>{{ $rekap['jmlQris'] }}</td><td>{{ $rp($rekap['qris']) }}</td></tr>
-              <tr class="baris-jumlah"><td>Total</td><td>{{ $rekap['transaksi'] }}</td><td>{{ $rp($rekap['tunai'] + $rekap['qris']) }}</td></tr>
+            <section class="panel jarak-atas bagian-cetak">
+          <div class="judul-panel"><h3>Menu paling banyak dipesan</h3></div>
+          <table class="tabel">
+            <thead>
+              <tr><th>Peringkat</th><th>Menu</th><th>Jumlah terjual</th><th>Total penjualan</th></tr>
+            </thead>
+            <tbody>
+              @foreach ($rincianMenu->sortByDesc('terjual')->take(5)->values() as $urutan => $menu)
+                <tr>
+                  <td>{{ $urutan + 1 }}</td>
+                  <td><b>{{ $menu->nama_menu }}</b></td>
+                  <td>{{ $menu->terjual }} porsi</td>
+                  <td>{{ $rp($menu->penjualan) }}</td>
+                </tr>
+              @endforeach
             </tbody>
           </table>
         </section>
