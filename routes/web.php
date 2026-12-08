@@ -12,6 +12,7 @@ use App\Http\Controllers\QrMejaController;
 use App\Http\Controllers\StokController;
 use App\Http\Controllers\StokKeluarController;
 use App\Http\Controllers\TransaksiController;
+use App\Http\Controllers\DashboardController;
 use App\Models\Stok;
 use Illuminate\Support\Facades\Route;
 
@@ -42,15 +43,8 @@ Route::middleware('auth')->group(function () {
 
     // Halaman owner (harus login DAN berperan owner)
     Route::middleware('peran:owner')->prefix('owner')->group(function () {
-        Route::get('/dashboard', function () {
-            // 5 bahan yang paling mendekati batas minimum ditampilkan paling atas
-            $daftarStok = Stok::all()
-                ->sortBy(fn ($stok) => $stok->batas_minimum > 0 ? $stok->jumlah / $stok->batas_minimum : PHP_INT_MAX)
-                ->take(5);
-
-            return view('owner.dashboard', ['daftarStok' => $daftarStok]);
-        })->name('owner.dashboard');
-
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('owner.dashboard');
+        
         // Kelola Menu
         Route::get('/menu', [MenuController::class, 'index'])->name('owner.menu.index');
         Route::post('/menu', [MenuController::class, 'store'])->name('owner.menu.store');
