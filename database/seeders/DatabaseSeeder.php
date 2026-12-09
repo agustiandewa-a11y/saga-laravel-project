@@ -14,10 +14,12 @@ class DatabaseSeeder extends Seeder
 
         // ===== 1. Akun (password otomatis di-hash bcrypt oleh model User) =====
         // Password ini hanya untuk testing. Setelah login, ganti lewat menu Ubah Kata Sandi.
-        User::create(['nama' => 'Ravi Faiqz', 'username' => 'owner',     'password' => 'owner123',    'peran' => 'owner',    'status' => 'aktif']);
-        User::create(['nama' => 'Yufita',          'username' => 'yufita',    'password' => 'karyawan123', 'peran' => 'karyawan', 'status' => 'aktif']);
-        User::create(['nama' => 'Karyawan 2',      'username' => 'karyawan2', 'password' => 'karyawan123', 'peran' => 'karyawan', 'status' => 'aktif']);
-        User::create(['nama' => 'Akun Nonaktif',   'username' => 'nonaktif',  'password' => 'karyawan123', 'peran' => 'karyawan', 'status' => 'nonaktif']);
+        // Email owner dipakai untuk menerima kode OTP lupa kata sandi
+        // (sementara memakai email anggota kelompok, ganti dengan email owner asli).
+        User::create(['nama' => 'Ravi Faiqz',    'username' => 'owner',     'email' => 'agustiandewa@itbss.ac.id', 'password' => 'owner123',    'peran' => 'owner',    'status' => 'aktif']);
+        User::create(['nama' => 'Yufita',        'username' => 'yufita',    'password' => 'karyawan123', 'peran' => 'karyawan', 'status' => 'aktif']);
+        User::create(['nama' => 'Karyawan 2',    'username' => 'karyawan2', 'password' => 'karyawan123', 'peran' => 'karyawan', 'status' => 'aktif']);
+        User::create(['nama' => 'Akun Nonaktif', 'username' => 'nonaktif',  'password' => 'karyawan123', 'peran' => 'karyawan', 'status' => 'nonaktif']);
 
         // ===== 2. Meja 1 sampai 8 =====
         for ($i = 1; $i <= 8; $i++) {
@@ -53,7 +55,7 @@ class DatabaseSeeder extends Seeder
         }
 
         // ===== 4. Menu asli Cafe Saga =====
-        // Harga dasar SEMENTARA disamakan dengan harga jual (arahan dosen),
+        // Harga dasar SEMENTARA diperkirakan 80% dari harga jual,
         // karena data modal belum ada. Ganti setelah data harga dasar didapat.
         // Pilihan Ice/Hot ditulis pelanggan di catatan pesanan.
         $daftarMenu = [
@@ -84,7 +86,7 @@ class DatabaseSeeder extends Seeder
             DB::table('menu')->insert([
                 'id_kategori' => $idKategori[$kategori],   // nama kategori diterjemahkan jadi nomor id
                 'nama_menu'   => $nama,
-                'harga_dasar' => round($harga * 0.8, -3),  // perkiraan: 80% dari harga jual                   // sementara = harga jual
+                'harga_dasar' => round($harga * 0.8, -3),  // perkiraan: 80% dari harga jual
                 'harga_jual'  => $harga,
                 'status'      => 'tersedia',
                 'created_at'  => $sekarang,

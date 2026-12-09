@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ filemtime(public_path('css/style.css')) }}">
 </head>
 <body>
   <main class="login">
@@ -32,6 +32,11 @@
         <h2>Masuk ke sistem</h2>
         <p class="sub">Untuk owner dan karyawan Cafe Saga.</p>
 
+        <!-- Pesan berhasil (contoh: setelah kata sandi diganti lewat lupa kata sandi) -->
+        @if (session('sukses'))
+          <div class="pesan-sukses" role="status">{{ session('sukses') }}</div>
+        @endif
+
         <!-- Pesan kesalahan dari server (muncul kalau login gagal) -->
         @if ($errors->any())
           <div class="pesan-error tampil" role="alert">
@@ -42,9 +47,9 @@
 
         <!-- Formulir dikirim ke server (route login.proses) -->
         <form method="POST" action="{{ route('login.proses') }}">
-        @csrf
+          @csrf
 
-        <div class="field">
+          <div class="field">
             <label for="username">Username</label>
             <div class="input-ikon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
@@ -67,6 +72,9 @@
 
           <button type="submit" class="btn btn-utama">Masuk</button>
         </form>
+
+        <!-- Lupa kata sandi (khusus owner) -->
+        <a href="{{ route('lupa.form') }}" class="tautan-kecil">Lupa kata sandi?</a>
       </div>
     </section>
   </main>

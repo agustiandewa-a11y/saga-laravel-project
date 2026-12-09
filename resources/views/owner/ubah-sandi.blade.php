@@ -63,6 +63,13 @@
 
           <button type="submit" class="btn btn-utama">Simpan kata sandi</button>
         </form>
+
+        <!-- Lupa kata sandi lama: kirim kode OTP ke email owner -->
+        <form method="POST" action="{{ route('owner.lupa.kirim') }}" class="form-lupa">
+          @csrf
+          <span>Lupa kata sandi lama?</span>
+          <button type="submit" class="tautan-tombol">Kirim kode ke email</button>
+        </form>
       </section>
 @endsection
 
