@@ -13,7 +13,7 @@ class StokController extends Controller
 {
     private const PER_HALAMAN = 10;
 
-    // ===== READ: daftar bahan dan riwayat stok per minggu =====
+    // ===== READ: daftar bahan dan riwayat stok per tanggal =====
     public function index(Request $request)
     {
         // Tabel 1: daftar bahan baku, urut abjad (pindah halaman lewat ?page=)
@@ -21,25 +21,22 @@ class StokController extends Controller
             ->paginate(self::PER_HALAMAN)
             ->withQueryString();
 
-        // ----- Minggu yang ditampilkan -----
-        // 0 = minggu ini (default), -1 = minggu lalu, -2 = dua minggu lalu, dan seterusnya.
-        // Tidak bisa lebih dari 0 karena minggu depan belum ada riwayatnya.
-        $minggu = (int) $request->query('minggu', 0);
-        $minggu = max(-520, min(0, $minggu));
-
-        // Senin sampai Minggu dari minggu yang dipilih
-        $mulai  = now()->startOfWeek(Carbon::MONDAY)->addWeeks($minggu);
-        $sampai = $mulai->copy()->endOfWeek(Carbon::SUNDAY);
+        // ----- Filter riwayat -----
+        // Tanggal yang dipilih owner (default hari ini, tidak boleh melewati hari ini)
+        $tanggal = trim((string) $request->query('tanggal', ''));
+        if (! $this->tanggalBenar($tanggal) || $tanggal > now()->toDateString()) {
+            $tanggal = now()->toDateString();
+        }
 
         // Kata kunci nama bahan, misalnya "matcha" (maksimal 100 huruf)
         $cari = mb_substr(trim((string) $request->query('cari', '')), 0, 100);
 
-        // Tabel 2: riwayat stok minggu itu (pindah halaman lewat ?halaman_riwayat=)
+        // Tabel 2: riwayat stok pada tanggal itu (pindah halaman lewat ?halaman_riwayat=)
         $daftarRiwayat = RiwayatStok::with(['stok', 'user'])
             // join ke tabel stok supaya bisa dicari dan diurutkan berdasarkan nama bahan
             ->select('riwayat_stok.*')
             ->join('stok', 'stok.id_stok', '=', 'riwayat_stok.id_stok')
-            ->whereBetween('riwayat_stok.tanggal', [$mulai, $sampai])
+            ->whereDate('riwayat_stok.tanggal', $tanggal)
             ->when($cari !== '', function ($query) use ($cari) {
                 $query->where('stok.nama_bahan', 'like', '%' . $cari . '%');
             })
@@ -50,25 +47,17 @@ class StokController extends Controller
             ->paginate(self::PER_HALAMAN, ['*'], 'halaman_riwayat')
             ->withQueryString();
 
-        // Tulisan minggu, contoh: "minggu ini (7 Des sampai 13 Des 2026)"
-        $rentang = $mulai->locale('id')->translatedFormat('j M') . ' sampai '
-            . $sampai->locale('id')->translatedFormat('j M Y');
-
-        if ($minggu === 0) {
-            $teksMinggu = 'minggu ini (' . $rentang . ')';
-        } elseif ($minggu === -1) {
-            $teksMinggu = 'minggu lalu (' . $rentang . ')';
-        } else {
-            $teksMinggu = 'minggu ' . $rentang;
-        }
+        // Tulisan tanggal di atas tabel, contoh: "hari ini" atau "tanggal Senin, 7 Desember 2026"
+        $teksTanggal = $tanggal === now()->toDateString()
+            ? 'hari ini'
+            : 'tanggal ' . Carbon::parse($tanggal)->locale('id')->translatedFormat('l, j F Y');
 
         return view('owner.stok', [
             'daftarStok'    => $daftarStok,
             'daftarRiwayat' => $daftarRiwayat,
-            'minggu'        => $minggu,
+            'tanggal'       => $tanggal,
             'cari'          => $cari,
-            'rentang'       => $rentang,
-            'teksMinggu'    => $teksMinggu,
+            'teksTanggal'   => $teksTanggal,
         ]);
     }
 
@@ -171,6 +160,14 @@ class StokController extends Controller
         $stok->delete();
 
         return back()->with('sukses', 'Bahan berhasil dihapus.');
+    }
+
+    // Cek tanggal dari filter benar-benar berformat tahun-bulan-tanggal (contoh 2026-12-08)
+    private function tanggalBenar(string $tanggal): bool
+    {
+        $hasil = \DateTime::createFromFormat('Y-m-d', $tanggal);
+
+        return $hasil !== false && $hasil->format('Y-m-d') === $tanggal;
     }
 
     // Pesan error formulir bahan

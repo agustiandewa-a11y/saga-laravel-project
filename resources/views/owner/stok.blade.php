@@ -78,27 +78,20 @@
         @include('partials.halaman', ['data' => $daftarStok, 'satuan' => 'bahan'])
       </section>
 
-      <!-- ===== Tabel 2: riwayat stok per minggu ===== -->
+      <!-- ===== Tabel 2: riwayat stok per tanggal ===== -->
       <section class="panel jarak-panel">
         <div class="judul-panel"><h3>Riwayat stok</h3></div>
 
-        <!-- ===== navigasi-minggu: tombol pindah minggu (hapus blok ini kalau cukup minggu ini saja) ===== -->
-        <div class="navigasi-minggu">
-          <a href="{{ route('owner.stok.index', ['page' => $daftarStok->currentPage(), 'minggu' => $minggu - 1, 'cari' => $cari !== '' ? $cari : null]) }}"
-            class="btn btn-lembut btn-auto"><i class="bi bi-chevron-left"></i>Minggu sebelumnya</a>
-          <b class="rentang-minggu">{{ $rentang }}</b>
-          @if ($minggu < 0)
-            <a href="{{ route('owner.stok.index', ['page' => $daftarStok->currentPage(), 'minggu' => $minggu + 1, 'cari' => $cari !== '' ? $cari : null]) }}"
-              class="btn btn-lembut btn-auto">Minggu berikutnya<i class="bi bi-chevron-right"></i></a>
-          @endif
-        </div>
-        <!-- ===== akhir navigasi-minggu ===== -->
-
-        <!-- Cari bahan: langsung jalan saat diketik (tanpa tombol) -->
+        <!-- Filter: langsung jalan saat tanggal dipilih atau nama bahan diketik (tanpa tombol) -->
         <form method="GET" action="{{ route('owner.stok.index') }}" class="filter-riwayat" id="formFilter">
-          <!-- Supaya tabel bahan baku dan minggu yang dilihat tidak berubah saat mencari -->
+          <!-- Supaya tabel bahan baku tetap di halaman yang sama -->
           <input type="hidden" name="page" value="{{ $daftarStok->currentPage() }}">
-          <input type="hidden" name="minggu" value="{{ $minggu }}">
+
+          <div class="field">
+            <label for="filterTanggal">Tanggal</label>
+            <input type="date" name="tanggal" id="filterTanggal" class="input"
+              max="{{ now()->toDateString() }}" value="{{ $tanggal }}">
+          </div>
 
           <div class="field">
             <label for="filterCari">Cari bahan</label>
@@ -111,14 +104,14 @@
         </form>
 
         <p class="info-cari">
-          Menampilkan riwayat {{ $teksMinggu }}@if ($cari !== '') untuk bahan "<b>{{ $cari }}</b>"@endif:
+          Menampilkan riwayat {{ $teksTanggal }}@if ($cari !== '') untuk bahan "<b>{{ $cari }}</b>"@endif:
           {{ $daftarRiwayat->total() }} catatan.
         </p>
 
         <table class="tabel">
           <thead>
             <tr>
-              <th>Tanggal</th>
+              <th>Jam</th>
               <th>Bahan</th>
               <th>Jenis</th>
               <th>Jumlah</th>
@@ -129,7 +122,7 @@
           <tbody>
             @forelse ($daftarRiwayat as $riwayat)
               <tr>
-                <td>{{ $riwayat->tanggal->locale('id')->translatedFormat('D, j M Y, H.i') }}</td>
+                <td>{{ $riwayat->tanggal->format('H.i') }}</td>
                 <td><b>{{ $riwayat->stok->nama_bahan }}</b></td>
                 <td>
                   @if ($riwayat->jenis === 'masuk')
@@ -146,9 +139,9 @@
               <tr>
                 <td colspan="6" class="kosong">
                   @if ($cari !== '')
-                    Tidak ada riwayat untuk bahan "{{ $cari }}" pada {{ $teksMinggu }}.
+                    Tidak ada riwayat untuk bahan "{{ $cari }}" pada {{ $teksTanggal }}.
                   @else
-                    Belum ada stok masuk atau keluar pada {{ $teksMinggu }}.
+                    Belum ada stok masuk atau keluar pada {{ $teksTanggal }}.
                   @endif
                 </td>
               </tr>
@@ -298,10 +291,16 @@
       document.querySelectorAll(".pesan-lama").forEach(function (p) { p.remove(); });
     }
 
-    // ================= CARI BAHAN (tanpa tombol) =================
+    // ================= FILTER RIWAYAT (tanpa tombol) =================
 
-    const formFilter = document.getElementById("formFilter");
-    const filterCari = document.getElementById("filterCari");
+    const formFilter    = document.getElementById("formFilter");
+    const filterTanggal = document.getElementById("filterTanggal");
+    const filterCari    = document.getElementById("filterCari");
+
+    // Pilih tanggal = langsung tampilkan riwayat tanggal itu
+    filterTanggal.addEventListener("change", function () {
+      if (filterTanggal.value !== "") formFilter.submit();
+    });
 
     // Ketik nama bahan = tunggu sebentar setelah berhenti mengetik, lalu langsung cari
     let jedaCari;
