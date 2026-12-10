@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
@@ -27,13 +28,16 @@ class AuthController extends Controller
             'password.required' => 'Password wajib diisi.',
         ]);
 
+        // Tautan "Lupa kata sandi?" hanya muncul kalau username yang dicoba milik owner
+        $tampilLupa = $this->milikOwner($data['username']);
+
         // 2. Batasi percobaan login: maksimal 5 kali gagal per username dan IP (OWASP A07)
         $kunci = Str::lower($data['username']) . '|' . $request->ip();
         if (RateLimiter::tooManyAttempts($kunci, 5)) {
             $detik = RateLimiter::availableIn($kunci);
             return back()->withErrors([
                 'username' => "Terlalu banyak percobaan login. Coba lagi dalam {$detik} detik.",
-            ])->onlyInput('username');
+            ])->onlyInput('username')->with('tampil_lupa', $tampilLupa);
         }
 
         // 3. Cocokkan username dan password ke tabel users (password dicek dengan bcrypt)
@@ -41,7 +45,7 @@ class AuthController extends Controller
             RateLimiter::hit($kunci, 60);   // catat 1 kali gagal, dihitung selama 60 detik
             return back()->withErrors([
                 'username' => 'Username atau password salah.',
-            ])->onlyInput('username');
+            ])->onlyInput('username')->with('tampil_lupa', $tampilLupa);
         }
 
         // 4. Tolak akun yang statusnya nonaktif
@@ -71,5 +75,11 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('login');
+    }
+
+    // Apakah username ini milik akun owner?
+    private function milikOwner(string $username): bool
+    {
+        return User::where('username', $username)->where('peran', 'owner')->exists();
     }
 }

@@ -14,8 +14,8 @@ class KodeOtpMail extends Mailable
     use Queueable, SerializesModels;
 
     public function __construct(
-        public string $kode,   // kode 6 angka
-        public string $nama,   // nama owner, untuk sapaan di email
+        public string $kode,   
+        public string $nama,   
     ) {
     }
 

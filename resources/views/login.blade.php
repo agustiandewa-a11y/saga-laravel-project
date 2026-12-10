@@ -73,8 +73,10 @@
           <button type="submit" class="btn btn-utama">Masuk</button>
         </form>
 
-        <!-- Lupa kata sandi (khusus owner) -->
-        <a href="{{ route('lupa.form') }}" class="tautan-kecil">Lupa kata sandi?</a>
+        <!-- Lupa kata sandi: hanya muncul setelah akun OWNER gagal login -->
+        @if (session('tampil_lupa'))
+          <a href="{{ route('lupa.form') }}" class="tautan-kecil">Lupa kata sandi?</a>
+        @endif
       </div>
     </section>
   </main>

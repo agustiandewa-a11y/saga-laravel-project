@@ -99,7 +99,7 @@ class DatabaseSeeder extends Seeder
             // [nama bahan, jumlah, satuan, batas minimum]
             ['Biji kopi arabika', 4.5,  'kg',    2],
             ['Susu UHT',          3,    'liter', 5],
-            ['Gula aren',         2500, 'gram',  1000],
+            ['Gula aren',         5000, 'kg',  1000],
             ['Bubuk cokelat',     0.4,  'kg',    1],
             ['Cup plastik',       180,  'pcs',   100],
         ];
