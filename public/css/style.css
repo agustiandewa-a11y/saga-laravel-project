@@ -2215,3 +2215,98 @@ a.btn {
   font-size: 24px;
   letter-spacing: 10px;
 }
+/* =========================================================
+   PELANGGAN: GAYA BARU (KHUSUS HP)
+   Semua diawali .plg, jadi halaman owner & karyawan tidak berubah
+   ========================================================= */
+.plg {
+  --gradasi: linear-gradient(135deg, #103217 40%, #8E7A55);
+  --bayang: 0 6px 18px rgba(16, 50, 23, .08);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ----- Kepala dan tahapan ----- */
+.plg .plg-merek img { padding: 4px; background: #fff; border-radius: 12px; box-shadow: var(--bayang); }
+.plg a.plg-meja,
+.plg .plg-meja { min-height: 38px; background: var(--gradasi); }
+.plg .plg-meja.plg-riwayat { background: #fff; }
+.plg .plg-tahapan { padding: 12px 4px; background: #fff; border-radius: 18px; box-shadow: var(--bayang); }
+.plg .plg-tahapan li.aktif .plg-nomor { box-shadow: 0 0 0 4px var(--daun-muda); }
+.plg .plg-sapa h1 { font-size: 26px; }
+
+/* ----- Kategori ----- */
+.plg .plg-kategori { margin: 0 -16px; padding: 10px 16px; scrollbar-width: none; }
+.plg .plg-kategori::-webkit-scrollbar { display: none; }
+.plg .plg-kategori a { padding: 10px 18px; border: 1.5px solid var(--daun-muda); }
+.plg .plg-kategori a:active { background: var(--hutan); color: var(--susu); }
+
+/* ----- Menu: kartu dua kolom seperti referensi ----- */
+.plg .plg-kelompok .plg-daftar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  background: none;
+  border: none;
+}
+.plg .plg-kelompok .plg-daftar li {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 12px;
+  background: #fff;
+  border: 1px solid var(--garis);
+  border-radius: 18px;
+  box-shadow: var(--bayang);
+}
+/* hiasan daun SAGA sebagai pengganti foto */
+.plg .plg-kelompok .plg-daftar li::before {
+  content: "";
+  height: 64px;
+  border-radius: 40px 10px;
+  background: linear-gradient(135deg, var(--daun-muda), #EFE6D6);
+}
+.plg .plg-kelompok li > :first-child { flex: 1; }
+.plg .plg-kelompok li > :last-child { align-self: flex-end; }
+.plg .plg-kelompok li.habis { box-shadow: none; background: var(--susu-2); }
+.plg .plg-kelompok li.habis::before { opacity: .4; }
+.plg .plg-tambah { min-width: 44px; height: 44px; background: var(--gradasi); }
+.plg .plg-tambah:active { transform: scale(.92); }
+
+/* ----- Keranjang, rincian, riwayat, struk ----- */
+.plg :not(.plg-kelompok) > .plg-daftar,
+.plg .plg-total,
+.plg .struk { border-radius: 18px; box-shadow: var(--bayang); }
+.plg .plg-atur { background: #fff; border-color: var(--daun-muda); }
+.plg .plg-ubah,
+.plg .plg-angka { height: 44px; }
+.plg .plg-ubah { width: 44px; }
+.plg .plg-hapus { min-height: 44px; padding: 0 8px; }
+.plg .input,
+.plg .plg-catatan { font-size: 16px; }
+.plg .plg-total { border-left: 5px solid var(--hutan); }
+
+/* ----- Tombol ----- */
+.plg .btn { min-height: 50px; border-radius: 16px; }
+.plg .btn-utama { background: var(--gradasi); }
+.plg .btn-lembut { background: #fff; border: 1.5px solid var(--daun-muda); }
+.plg .plg-wadah .btn + .btn { margin-top: 10px; }
+.plg .btn-kecil { min-height: 40px; border-radius: 12px; }
+.plg .plg-tautan { min-height: 44px; margin-right: 18px; }
+
+/* ----- Bar keranjang dan pesan singkat ----- */
+.plg .plg-bar {
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  min-height: 58px;
+  border-radius: 20px;
+  background: var(--gradasi);
+}
+.plg .plg-pesan { bottom: calc(82px + env(safe-area-inset-bottom, 0px)); border-radius: 12px; }
+
+/* ----- Pop up muncul dari bawah, mudah dijangkau jempol ----- */
+.plg .overlay { align-items: flex-end; padding: 0; }
+.plg .modal {
+  max-width: 480px;
+  border-radius: 26px 26px 0 0;
+  padding: 24px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+}
+.plg .modal .plg-total { margin: 12px 0; }
+.plg .modal .tombol .btn { flex: 1; margin: 0; }
