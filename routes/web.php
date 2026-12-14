@@ -76,6 +76,7 @@ Route::middleware('auth')->group(function () {
 
         // QR Meja
         Route::get('/qr-meja', [QrMejaController::class, 'index'])->name('owner.qr');
+        Route::post('/qr-meja', [QrMejaController::class, 'store'])->name('owner.qr.tambah');
 
         // Kelola Akun Karyawan (tidak ada hapus, akun cukup dinonaktifkan)
         Route::get('/karyawan', [AkunKaryawanController::class, 'index'])->name('owner.karyawan.index');
@@ -106,7 +107,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/pesanan/{pesanan}/selesai', [PembayaranController::class, 'selesai'])->name('karyawan.selesai');
 
         Route::get('/pesanan/{pesanan}/struk', [PembayaranController::class, 'cetakStruk'])->name('karyawan.struk');
-        
+
         // Catat stok keluar
         Route::get('/stok-keluar', [StokKeluarController::class, 'index'])->name('karyawan.stok.keluar');
         Route::post('/stok-keluar', [StokKeluarController::class, 'store'])->name('karyawan.stok.keluar.simpan');
