@@ -2390,3 +2390,43 @@ a.btn {
   .kartu-qr.baru { outline: none; }
   .notif, .pesan-error { display: none !important; }
 }
+/* ===== KARYAWAN: riwayat transaksi ===== */
+.ringkas-kasir {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.kotak-ringkas {
+  padding: 14px 16px;
+  border: 1px solid #e6dfd3;
+  border-radius: 12px;
+  background: #fff;
+}
+.kotak-ringkas span {
+  display: block;
+  font-size: 13px;
+  color: #6b6b6b;
+}
+.kotak-ringkas b {
+  display: block;
+  margin-top: 4px;
+  font-size: 20px;
+}
+.uang-laci {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #e3f1e6;
+  color: #1f6b3a;
+}
+.uang-laci b {
+  font-size: 18px;
+}
+.uang-laci small {
+  display: block;
+  color: #4d7a5c;
+}

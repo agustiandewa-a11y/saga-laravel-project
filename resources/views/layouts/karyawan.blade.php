@@ -22,6 +22,7 @@
       <nav class="nav">
         <a href="{{ route('karyawan.beranda') }}" class="{{ request()->routeIs('karyawan.beranda', 'karyawan.bayar*') ? 'aktif' : '' }}"><i class="bi bi-receipt"></i>Pesanan Masuk</a>
                 <a href="{{ route('karyawan.stok.keluar') }}" class="{{ request()->routeIs('karyawan.stok.*') ? 'aktif' : '' }}"><i class="bi bi-box-arrow-up"></i>Catat Stok Keluar</a>
+                <a href="{{ route('karyawan.riwayat') }}" class="{{ request()->routeIs('karyawan.riwayat') ? 'aktif' : '' }}"><i class="bi bi-clock-history"></i>Riwayat Transaksi</a>
         <div class="pisah"></div>
         <a href="#" id="btnLogout"><i class="bi bi-box-arrow-left"></i>Logout</a>
       </nav>

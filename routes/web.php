@@ -14,6 +14,7 @@ use App\Http\Controllers\QrMejaController;
 use App\Http\Controllers\StokController;
 use App\Http\Controllers\StokKeluarController;
 use App\Http\Controllers\TransaksiController;
+use App\Http\Controllers\RiwayatTransaksiController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman awal langsung diarahkan ke login
@@ -107,6 +108,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/pesanan/{pesanan}/selesai', [PembayaranController::class, 'selesai'])->name('karyawan.selesai');
 
         Route::get('/pesanan/{pesanan}/struk', [PembayaranController::class, 'cetakStruk'])->name('karyawan.struk');
+
+        Route::get('/riwayat', [RiwayatTransaksiController::class, 'index'])->name('karyawan.riwayat');
 
         // Catat stok keluar
         Route::get('/stok-keluar', [StokKeluarController::class, 'index'])->name('karyawan.stok.keluar');
