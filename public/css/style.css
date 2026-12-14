@@ -2430,3 +2430,50 @@ a.btn {
   display: block;
   color: #4d7a5c;
 }
+/* ===== PELANGGAN: kategori turun ke bawah, bisa dibuka-tutup ===== */
+/* Menimpa aturan lama yang membuat kategori bergeser ke samping */
+.plg-kategori {
+  display: flex;
+  flex-wrap: wrap;
+  overflow: hidden;
+  white-space: normal;
+  transition: max-height 0.25s ease;
+}
+.plg-lihat-kategori {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 8px 0 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #123821;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .plg-kategori { transition: none; }
+}
+.plg-kategori {
+  display: flex;
+  flex-wrap: wrap;
+  overflow: hidden;
+  white-space: normal;
+  transition: max-height 0.25s ease;
+}
+.plg-lihat-kategori {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 8px 0 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #123821;
+  cursor: pointer;
+}
