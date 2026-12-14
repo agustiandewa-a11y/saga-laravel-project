@@ -20,8 +20,9 @@ class TransaksiController extends Controller
 
         $metode = $request->query('metode', 'semua');
 
-        // getTransaksiHariIni: data pembayaran hari ini beserta pesanan, meja, dan kasirnya
-        $query = Pembayaran::with(['pesanan.meja', 'kasir'])
+        // getTransaksiHariIni: data pembayaran hari ini beserta pesanan, meja, kasir,
+        // dan rincian menu yang dipesan (detail_pesanan + nama menunya)
+        $query = Pembayaran::with(['pesanan.meja', 'pesanan.detail.menu', 'kasir'])
             ->whereDate('waktu_bayar', today())
             ->when($metode !== 'semua', fn ($q) => $q->where('metode', $metode));
 

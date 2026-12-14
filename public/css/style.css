@@ -2310,3 +2310,68 @@ a.btn {
 }
 .plg .modal .plg-total { margin: 12px 0; }
 .plg .modal .tombol .btn { flex: 1; margin: 0; }
+/* ===== DAFTAR TRANSAKSI: rincian pesanan ===== */
+.tabel-transaksi td {
+  vertical-align: top;
+}
+.rincian-pesanan {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-width: 220px;
+}
+.rincian-pesanan li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 3px 0;
+  border-bottom: 1px dashed #e6dfd3;
+}
+.rincian-pesanan li:last-child {
+  border-bottom: none;
+}
+.rincian-harga {
+  color: #6b6b6b;
+  white-space: nowrap;
+}
+.rincian-catatan {
+  flex-basis: 100%;
+  color: #8a8a8a;
+  font-style: italic;
+}
+/* ===== LUPA KATA SANDI: batas waktu kode ===== */
+.batas-kode {
+  margin: -4px 0 14px;
+  font-size: 14px;
+  color: #1f6b3a;
+}
+.batas-kode.lewat {
+  color: #b3261e;
+}
+/* ===== PELANGGAN: nama pemesan di keranjang ===== */
+.plg-nama {
+  margin: 14px 0;
+}
+.plg-bantuan-nama {
+  display: block;
+  margin-top: 4px;
+  color: #6b6b6b;
+}
+.plg-error-nama {
+  display: block;
+  margin-top: 4px;
+  color: #b3261e;
+  font-weight: 600;
+}
+/* Tulisan error disembunyikan sampai nama kosong lalu Pesan sekarang diklik */
+.plg-error-nama[hidden] {
+  display: none;
+}
+
+/* ===== KARYAWAN: tombol aksi pesanan yang sedang diproses ===== */
+.aksi-pesanan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

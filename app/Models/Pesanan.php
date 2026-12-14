@@ -18,6 +18,7 @@ class Pesanan extends Model
     // Kolom yang boleh diisi
     protected $fillable = [
         'id_meja',
+        'nama_pelanggan',
         'waktu_pesan',
         'total',
         'status',

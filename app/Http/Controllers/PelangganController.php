@@ -80,7 +80,11 @@ class PelangganController extends Controller
     {
         $this->wajibScanMeja();
 
-        return view('pelanggan.keranjang', ['ringkasan' => $this->ringkasan()]);
+        return view('pelanggan.keranjang', [
+            'ringkasan'   => $this->ringkasan(),
+            // Nama yang pernah diisi di HP ini, supaya tidak perlu mengetik ulang
+            'namaPemesan' => session('nama_pemesan', ''),
+        ]);
     }
 
     // ===== Simpan perubahan jumlah dan catatan di keranjang =====
@@ -93,12 +97,12 @@ class PelangganController extends Controller
         return redirect()->route('pelanggan.keranjang')->with('sukses', 'Keranjang diperbarui.');
     }
 
-    // ===== BARU: kirim pesanan (simpan ke tabel pesanan dan detail_pesanan) =====
+    // ===== Kirim pesanan (simpan ke tabel pesanan dan detail_pesanan) =====
     public function pesan(Request $request)
     {
         $this->wajibScanMeja();
 
-        // Catatan yang baru diketik ikut disimpan dulu, supaya tidak hilang
+        // Catatan dan nama yang baru diketik ikut disimpan dulu, supaya tidak hilang
         $this->simpanIsianKeranjang($request);
 
         $keranjang = session('keranjang', []);
@@ -107,9 +111,17 @@ class PelangganController extends Controller
             throw ValidationException::withMessages(['keranjang' => 'Keranjang masih kosong.']);
         }
 
+        // Nama pemesan wajib diisi (dicetak di struk waiter)
+        $nama = trim((string) session('nama_pemesan', ''));
+        if ($nama === '') {
+            throw ValidationException::withMessages([
+                'nama_pelanggan' => 'Tulis nama pemesan dulu, supaya pesanan mudah diantar.',
+            ]);
+        }
+
         // Semua langkah simpan dibungkus transaksi:
         // kalau ada satu yang gagal, semuanya dibatalkan (tidak ada pesanan setengah jadi)
-        $pesanan = DB::transaction(function () use ($keranjang) {
+        $pesanan = DB::transaction(function () use ($keranjang, $nama) {
             // Ambil ulang menu dari database. Harga TIDAK diambil dari browser atau session.
             // lockForUpdate = baris menu dikunci sebentar, supaya status/harganya tidak berubah di tengah proses
             $daftarMenu = Menu::whereIn('id_menu', array_keys($keranjang))
@@ -125,9 +137,9 @@ class PelangganController extends Controller
 
                 // Menu sudah dihapus owner atau sedang habis: pesanan ditolak
                 if (! $menu || $menu->status !== 'tersedia') {
-                    $nama = $menu->nama_menu ?? 'Salah satu menu';
+                    $namaMenu = $menu->nama_menu ?? 'Salah satu menu';
                     throw ValidationException::withMessages([
-                        'keranjang' => "{$nama} sedang habis. Hapus dulu dari keranjang, lalu pesan lagi.",
+                        'keranjang' => "{$namaMenu} sedang habis. Hapus dulu dari keranjang, lalu pesan lagi.",
                     ]);
                 }
 
@@ -144,9 +156,10 @@ class PelangganController extends Controller
             }
 
             $pesanan = Pesanan::create([
-                'id_meja' => session('meja.id'),
-                'total'   => $total,
-                'status'  => 'menunggu pembayaran',
+                'id_meja'        => session('meja.id'),
+                'nama_pelanggan' => $nama,
+                'total'          => $total,
+                'status'         => 'menunggu pembayaran',
             ]);
 
             // Simpan semua baris detail sekaligus, otomatis terhubung ke pesanan ini
@@ -156,6 +169,7 @@ class PelangganController extends Controller
         });
 
         // Berhasil: keranjang dikosongkan, nomor pesanan dicatat sebagai milik pelanggan ini
+        // (nama pemesan tetap diingat untuk pesanan berikutnya)
         session()->forget('keranjang');
         session()->push('pesanan_saya', $pesanan->id_pesanan);
 
@@ -164,7 +178,7 @@ class PelangganController extends Controller
             ->with('sukses', 'Pesanan terkirim. Silakan bayar di kasir.');
     }
 
-    // ===== BARU: halaman status pesanan =====
+    // ===== Halaman status pesanan =====
     public function status(Pesanan $pesanan)
     {
         $this->wajibPemilikPesanan($pesanan);
@@ -184,7 +198,7 @@ class PelangganController extends Controller
         ]);
     }
 
-    // ===== BARU: halaman struk (sesuai sequence Terima Struk Digital) =====
+    // ===== Halaman struk (sesuai sequence Terima Struk Digital) =====
     public function struk(Pesanan $pesanan)
     {
         $this->wajibPemilikPesanan($pesanan);
@@ -201,7 +215,7 @@ class PelangganController extends Controller
         return view('pelanggan.struk', ['pesanan' => $pesanan]);
     }
 
-    // ===== BARU: riwayat pesanan dari perangkat ini (sesuai sequence Lihat Riwayat Pesanan) =====
+    // ===== Riwayat pesanan dari perangkat ini (sesuai sequence Lihat Riwayat Pesanan) =====
     public function riwayat()
     {
         // "Perangkat" = browser pelanggan. Nomor pesanannya tersimpan di session pesanan_saya
@@ -222,22 +236,29 @@ class PelangganController extends Controller
         }
     }
 
-    // Cek lalu simpan jumlah dan catatan dari formulir keranjang ke session
+    // Cek lalu simpan jumlah, catatan, dan nama pemesan dari formulir keranjang ke session
     // (dipakai oleh perbarui dan pesan)
     private function simpanIsianKeranjang(Request $request): void
     {
         $request->validate([
-            'jumlah'    => ['required', 'array'],
-            'jumlah.*'  => ['required', 'integer', 'min:0', 'max:' . self::MAKS_JUMLAH],
-            'catatan'   => ['nullable', 'array'],
-            'catatan.*' => ['nullable', 'string', 'max:100'],
+            'jumlah'         => ['required', 'array'],
+            'jumlah.*'       => ['required', 'integer', 'min:0', 'max:' . self::MAKS_JUMLAH],
+            'catatan'        => ['nullable', 'array'],
+            'catatan.*'      => ['nullable', 'string', 'max:100'],
+            'nama_pelanggan' => ['nullable', 'string', 'max:50'],
         ], [
-            'jumlah.required'  => 'Keranjang masih kosong.',
-            'jumlah.*.integer' => 'Jumlah harus berupa angka bulat.',
-            'jumlah.*.min'     => 'Jumlah tidak boleh kurang dari 0.',
-            'jumlah.*.max'     => 'Maksimal ' . self::MAKS_JUMLAH . ' porsi untuk satu menu.',
-            'catatan.*.max'    => 'Catatan maksimal 100 karakter.',
+            'jumlah.required'    => 'Keranjang masih kosong.',
+            'jumlah.*.integer'   => 'Jumlah harus berupa angka bulat.',
+            'jumlah.*.min'       => 'Jumlah tidak boleh kurang dari 0.',
+            'jumlah.*.max'       => 'Maksimal ' . self::MAKS_JUMLAH . ' porsi untuk satu menu.',
+            'catatan.*.max'      => 'Catatan maksimal 100 karakter.',
+            'nama_pelanggan.max' => 'Nama pemesan maksimal 50 karakter.',
         ]);
+
+        // Nama pemesan disimpan di session, supaya tidak hilang saat keranjang diperbarui
+        if ($request->has('nama_pelanggan')) {
+            session(['nama_pemesan' => trim((string) $request->input('nama_pelanggan'))]);
+        }
 
         $keranjang = session('keranjang', []);
 

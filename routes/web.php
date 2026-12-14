@@ -105,6 +105,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/pesanan/{pesanan}/bayar', [PembayaranController::class, 'store'])->name('karyawan.bayar.simpan');
         Route::post('/pesanan/{pesanan}/selesai', [PembayaranController::class, 'selesai'])->name('karyawan.selesai');
 
+        Route::get('/pesanan/{pesanan}/struk', [PembayaranController::class, 'cetakStruk'])->name('karyawan.struk');
+        
         // Catat stok keluar
         Route::get('/stok-keluar', [StokKeluarController::class, 'index'])->name('karyawan.stok.keluar');
         Route::post('/stok-keluar', [StokKeluarController::class, 'store'])->name('karyawan.stok.keluar.simpan');

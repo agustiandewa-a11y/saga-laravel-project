@@ -16,6 +16,7 @@ class PembayaranController extends Controller
     public function index()
     {
         // Ambil pesanan yang masih menunggu pembayaran atau sedang diproses, beserta meja dan menunya
+        // Urutan FIFO: pesanan yang masuk lebih dulu tampil di atas
         $daftarPesanan = Pesanan::with(['meja', 'detail.menu'])
             ->whereIn('status', ['menunggu pembayaran', 'diproses'])
             ->orderBy('id_pesanan')
@@ -110,8 +111,23 @@ class PembayaranController extends Controller
         if ($data['metode'] === 'tunai') {
             $pesan .= ' Kembalian Rp' . number_format($kembalian, 0, ',', '.') . '.';
         }
+        $pesan .= ' Klik "Cetak struk" di bagian Sedang diproses.';
 
         return redirect()->route('karyawan.beranda')->with('sukses', $pesan);
+    }
+
+    // ===== Cetak struk kasir dan struk waiter (dua lembar sekaligus) =====
+    public function cetakStruk(Pesanan $pesanan)
+    {
+        $pesanan->load(['meja', 'detail.menu', 'pembayaran.kasir']);
+
+        // Struk hanya untuk pesanan yang sudah dibayar
+        if (! $pesanan->pembayaran) {
+            return redirect()->route('karyawan.beranda')
+                ->with('gagal', "Pesanan #{$pesanan->id_pesanan} belum dibayar, struk belum bisa dicetak.");
+        }
+
+        return view('karyawan.cetak-struk', ['pesanan' => $pesanan]);
     }
 
     // ===== Tandai pesanan selesai (sudah dibuat dan diantar) =====

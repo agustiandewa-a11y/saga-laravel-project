@@ -6,7 +6,7 @@
       <div class="atas">
         <div>
           <h1 class="judul-halaman">Pembayaran pesanan #{{ $pesanan->id_pesanan }}</h1>
-          <p class="tanggal">Meja {{ $pesanan->meja->nomor_meja }}, dipesan {{ $pesanan->waktu_pesan->format('d/m/Y H:i') }}</p>
+          <p class="tanggal">Meja {{ $pesanan->meja->nomor_meja }}, atas nama {{ $pesanan->nama_pelanggan ?: '-' }}, dipesan {{ $pesanan->waktu_pesan->format('d/m/Y H:i') }}</p>
         </div>
         <a href="{{ route('karyawan.beranda') }}" class="btn btn-lembut btn-auto"><i class="bi bi-arrow-left"></i>Kembali</a>
       </div>

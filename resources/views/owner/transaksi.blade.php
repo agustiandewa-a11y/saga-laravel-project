@@ -24,12 +24,13 @@
 
       <!-- ===== Tabel transaksi hari ini (data dari database) ===== -->
       <section class="panel">
-        <table class="tabel">
+        <table class="tabel tabel-transaksi">
           <thead>
             <tr>
               <th>No. pesanan</th>
               <th>Waktu bayar</th>
               <th>Meja</th>
+              <th>Pesanan</th>
               <th>Kasir</th>
               <th>Metode</th>
               <th>Total</th>
@@ -41,13 +42,29 @@
                 <td><b>#{{ $bayar->pesanan->id_pesanan }}</b></td>
                 <td>{{ $bayar->waktu_bayar->format('H:i') }}</td>
                 <td>{{ $bayar->pesanan->meja->nomor_meja }}</td>
+
+                <!-- Rincian menu yang dipesan: jumlah, nama, subtotal, dan catatan -->
+                <td>
+                  <ul class="rincian-pesanan">
+                    @foreach ($bayar->pesanan->detail as $item)
+                      <li>
+                        <span class="rincian-nama">{{ $item->jumlah }}x {{ $item->menu->nama_menu ?? 'Menu sudah dihapus' }}</span>
+                        <span class="rincian-harga">Rp{{ number_format($item->jumlah * $item->harga_jual, 0, ',', '.') }}</span>
+                        @if ($item->catatan)
+                          <small class="rincian-catatan">Catatan: {{ $item->catatan }}</small>
+                        @endif
+                      </li>
+                    @endforeach
+                  </ul>
+                </td>
+
                 <td>{{ $bayar->kasir->nama ?? '-' }}</td>
                 <td><span class="metode {{ $bayar->metode === 'QRIS' ? 'qris' : 'tunai' }}">{{ $bayar->metode === 'QRIS' ? 'QRIS' : 'Tunai' }}</span></td>
-                <td>Rp{{ number_format($bayar->pesanan->total, 0, ',', '.') }}</td>
+                <td><b>Rp{{ number_format($bayar->pesanan->total, 0, ',', '.') }}</b></td>
               </tr>
             @empty
               <tr>
-                <td colspan="6" class="kosong">Belum ada transaksi hari ini.</td>
+                <td colspan="7" class="kosong">Belum ada transaksi hari ini.</td>
               </tr>
             @endforelse
           </tbody>

@@ -68,12 +68,25 @@ class LupaSandiController extends Controller
     // ===== 3. Halaman isi kode OTP =====
     public function formKode(Request $request)
     {
-        if (! $request->session()->has('otp_email')) {
+        $email = $request->session()->get('otp_email');
+        if (! $email) {
             return $this->kembaliKeAwal();
         }
 
+        // Sisa detik sebelum tombol "Kirim ulang kode" bisa diklik lagi (0 = sudah bisa)
+        $kunci    = 'otp-kirim|' . $email;
+        $sisaJeda = RateLimiter::tooManyAttempts($kunci, 1) ? RateLimiter::availableIn($kunci) : 0;
+
+        // Batas waktu kode: waktu kode dibuat + 10 menit
+        $baris         = DB::table('password_reset_tokens')->where('email', $email)->first();
+        $berlakuSampai = $baris ? Carbon::parse($baris->created_at)->addMinutes(self::MENIT_BERLAKU) : null;
+
         return view('lupa-sandi.kode', [
-            'emailSamar' => $this->samarkan($request->session()->get('otp_email')),
+            'emailSamar'    => $this->samarkan($email),
+            'sisaJeda'      => $sisaJeda,
+            // Contoh: "20.18". Kosong (null) kalau kode sudah dipakai atau dihapus
+            'berlakuSampai' => $berlakuSampai?->format('H.i'),
+            'sudahLewat'    => ! $berlakuSampai || $berlakuSampai->isPast(),
         ]);
     }
 

@@ -66,6 +66,15 @@
             <b>Rp{{ number_format($ringkasan['totalHarga'], 0, ',', '.') }}</b>
           </div>
 
+          <!-- Nama pemesan: wajib, dicetak di struk waiter supaya pesanan tidak salah antar -->
+          <div class="field plg-nama">
+            <label for="inputNama">Nama pemesan</label>
+            <input type="text" name="nama_pelanggan" id="inputNama" maxlength="50" autocomplete="name"
+              class="input {{ $errors->has('nama_pelanggan') ? 'salah' : '' }}"
+              value="{{ old('nama_pelanggan', $namaPemesan) }}" placeholder="contoh: Budi">
+              <small class="plg-error-nama" id="errorNama" hidden>Tulis nama pemesan dulu.</small>
+          </div>
+
           <button type="submit" class="btn btn-lembut plg-lebar">Simpan catatan</button>
           <!-- Tombol ini belum mengirim pesanan, hanya membuka pop up konfirmasi -->
           <button type="button" class="btn btn-utama" id="btnPesan">
@@ -91,6 +100,8 @@
                 <button type="button" class="btn btn-lembut tutup-popup">Kembali</button>
               </div>
             @else
+              <p>Atas nama: <b id="namaKonfirmasi"></b></p>
+
               <ul class="plg-daftar">
                 @foreach ($ringkasan['item'] as $item)
                   <li>
@@ -127,7 +138,7 @@
     const formKeranjang = document.getElementById("formKeranjang");
 
     if (formKeranjang) {
-      // Tombol - dan +: ubah jumlah lalu langsung simpan (catatan ikut tersimpan)
+      // Tombol - dan +: ubah jumlah lalu langsung simpan (catatan dan nama ikut tersimpan)
       document.querySelectorAll(".plg-ubah").forEach(function (tombol) {
         tombol.addEventListener("click", function () {
           const angka = tombol.parentElement.querySelector(".plg-angka");
@@ -146,11 +157,28 @@
       });
     }
 
-    // Pesan sekarang: buka pop up konfirmasi
-    const btnPesan = document.getElementById("btnPesan");
+    // Pesan sekarang: cek nama dulu, baru buka pop up konfirmasi
+    const btnPesan   = document.getElementById("btnPesan");
     const popupPesan = document.getElementById("popupPesan");
+    const inputNama  = document.getElementById("inputNama");
+    const errorNama  = document.getElementById("errorNama");
+    const namaKonfirmasi = document.getElementById("namaKonfirmasi");
+
     if (btnPesan && popupPesan) {
       btnPesan.addEventListener("click", function () {
+        const nama = inputNama.value.trim();
+
+        // Nama kosong: tampilkan pesan dan arahkan kursor ke kotak nama
+        if (nama === "") {
+          errorNama.hidden = false;
+          inputNama.classList.add("salah");
+          inputNama.focus();
+          return;
+        }
+
+        errorNama.hidden = true;
+        inputNama.classList.remove("salah");
+        if (namaKonfirmasi) namaKonfirmasi.textContent = nama;
         popupPesan.classList.add("tampil");
       });
 
