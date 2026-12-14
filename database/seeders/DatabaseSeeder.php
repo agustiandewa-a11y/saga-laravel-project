@@ -95,13 +95,14 @@ class DatabaseSeeder extends Seeder
         }
 
         // ===== 5. Stok bahan baku (masih data contoh, ganti dengan data asli) =====
+        // Semua angka bulat (stok dicatat per kemasan/satuan utuh)
         $daftarStok = [
             // [nama bahan, jumlah, satuan, batas minimum]
-            ['Biji kopi arabika', 4.5,  'kg',    2],
-            ['Susu UHT',          3,    'liter', 5],
-            ['Gula aren',         5000, 'kg',  1000],
-            ['Bubuk cokelat',     0.4,  'kg',    1],
-            ['Cup plastik',       180,  'pcs',   100],
+            ['Biji kopi arabika', 5,    'kg',    2],
+            ['Susu UHT',          5,    'liter', 5],
+            ['Gula aren',         5,    'kg',    5],
+            ['Bubuk cokelat',     5,    'kg',    5],
+            ['Cup plastik',       200,  'pcs',   100],
         ];
 
         foreach ($daftarStok as [$nama, $jumlah, $satuan, $minimum]) {

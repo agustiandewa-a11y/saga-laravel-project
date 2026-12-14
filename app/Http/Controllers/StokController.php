@@ -61,17 +61,96 @@ class StokController extends Controller
         ]);
     }
 
+    // ===== READ: rekap bulanan stok (stok awal, masuk, keluar, stok akhir per bahan) =====
+    public function rekap(Request $request)
+    {
+        // Bulan yang dipilih owner, format tahun-bulan (contoh 2026-12), default bulan ini
+        $bulanIni = now()->format('Y-m');
+        $bulan    = trim((string) $request->query('bulan', ''));
+        $cek      = \DateTime::createFromFormat('Y-m-d', $bulan . '-01');
+        if ($cek === false || $cek->format('Y-m') !== $bulan || $bulan > $bulanIni) {
+            $bulan = $bulanIni;
+        }
+
+        $awal  = Carbon::createFromFormat('Y-m-d', $bulan . '-01')->startOfDay();
+        $akhir = $awal->copy()->endOfMonth();
+
+        // Jumlahkan catatan stok per bahan:
+        // - masuk/keluar selama bulan yang dipilih
+        // - masuk/keluar SETELAH bulan itu (untuk menghitung mundur dari stok sekarang)
+        $angka = DB::table('riwayat_stok')
+            ->where('tanggal', '>=', $awal)
+            ->groupBy('id_stok')
+            ->selectRaw("id_stok,
+                SUM(CASE WHEN tanggal <= ? AND jenis = 'masuk'  THEN jumlah ELSE 0 END) AS total_masuk,
+                SUM(CASE WHEN tanggal <= ? AND jenis = 'keluar' THEN jumlah ELSE 0 END) AS total_keluar,
+                SUM(CASE WHEN tanggal >  ? AND jenis = 'masuk'  THEN jumlah ELSE 0 END) AS masuk_setelah,
+                SUM(CASE WHEN tanggal >  ? AND jenis = 'keluar' THEN jumlah ELSE 0 END) AS keluar_setelah",
+                [$akhir, $akhir, $akhir, $akhir])
+            ->get()
+            ->keyBy('id_stok');
+
+        // Semua catatan stok selama bulan itu, untuk rincian tanggal
+        $semuaRiwayat = RiwayatStok::with('user')
+            ->whereBetween('tanggal', [$awal, $akhir])
+            ->orderBy('tanggal')
+            ->orderBy('id_riwayat')
+            ->get();
+        $riwayatPerBahan = $semuaRiwayat->groupBy('id_stok');
+
+        // Gabungkan per bahan, urut abjad; bahan tanpa stok dan tanpa catatan bulan itu tidak ditampilkan
+        $ringkasan = Stok::orderBy('nama_bahan')->get()
+            ->map(function ($stok) use ($angka, $riwayatPerBahan) {
+                $data          = $angka->get($stok->id_stok);
+                $masuk         = (float) ($data->total_masuk ?? 0);
+                $keluar        = (float) ($data->total_keluar ?? 0);
+                $masukSetelah  = (float) ($data->masuk_setelah ?? 0);
+                $keluarSetelah = (float) ($data->keluar_setelah ?? 0);
+
+                // Hitung mundur dari stok sekarang (kolom stok.jumlah):
+                // stok akhir bulan = stok sekarang - masuk setelah bulan itu + keluar setelah bulan itu
+                // stok awal bulan  = sisa stok terakhir bulan sebelumnya
+                //                  = stok akhir bulan - masuk bulan itu + keluar bulan itu
+                $stokAkhir = (float) $stok->jumlah - $masukSetelah + $keluarSetelah;
+                $stokAwal  = $stokAkhir - $masuk + $keluar;
+
+                return (object) [
+                    'stok'       => $stok,
+                    'stok_awal'  => $stokAwal,
+                    'masuk'      => $masuk,
+                    'keluar'     => $keluar,
+                    'stok_akhir' => $stokAkhir,
+                    'riwayat'    => $riwayatPerBahan->get($stok->id_stok, collect()),
+                ];
+            })
+            // Bahan yang baru dibuat setelah bulan itu tidak ikut ditampilkan
+            ->filter(fn ($b) => $b->stok->created_at === null || $b->stok->created_at <= $akhir)
+            ->filter(fn ($b) => $b->stok_awal != 0 || $b->masuk > 0 || $b->keluar > 0)
+            ->values();
+
+        return view('owner.stok-rekap', [
+            'bulan'      => $bulan,
+            'teksBulan'  => $awal->locale('id')->translatedFormat('F Y'),
+            'ringkasan'  => $ringkasan,
+            'rekapAkhir' => [
+                'bahan'  => $ringkasan->count(),
+                'masuk'  => $semuaRiwayat->where('jenis', 'masuk')->count(),
+                'keluar' => $semuaRiwayat->where('jenis', 'keluar')->count(),
+            ],
+        ]);
+    }
+
     // ===== CREATE: tambah bahan baru =====
     public function store(Request $request)
     {
         $data = $request->validate([
             'nama_bahan'    => ['required', 'string', 'max:100', Rule::unique('stok', 'nama_bahan')],
             'satuan'        => ['required', 'string', 'max:20'],
-            'jumlah_awal'   => ['nullable', 'numeric', 'min:0', 'max:99999999'],
-            'batas_minimum' => ['required', 'numeric', 'min:0', 'max:99999999'],
+            'jumlah_awal'   => ['nullable', 'integer', 'min:0', 'max:99999999'],
+            'batas_minimum' => ['required', 'integer', 'min:0', 'max:99999999'],
         ], $this->pesanBahan());
 
-        $jumlahAwal = (float) ($data['jumlah_awal'] ?? 0);
+        $jumlahAwal = (int) ($data['jumlah_awal'] ?? 0);
 
         // Simpan bahan dan riwayat stok awal sekaligus (kalau salah satu gagal, dua-duanya batal)
         DB::transaction(function () use ($data, $jumlahAwal, $request) {
@@ -103,7 +182,7 @@ class StokController extends Controller
         $data = $request->validate([
             'nama_bahan'    => ['required', 'string', 'max:100', Rule::unique('stok', 'nama_bahan')->ignore($stok->id_stok, 'id_stok')],
             'satuan'        => ['required', 'string', 'max:20'],
-            'batas_minimum' => ['required', 'numeric', 'min:0', 'max:99999999'],
+            'batas_minimum' => ['required', 'integer', 'min:0', 'max:99999999'],
         ], $this->pesanBahan());
 
         $stok->update($data);
@@ -115,13 +194,13 @@ class StokController extends Controller
     public function masuk(Request $request, Stok $stok)
     {
         $data = $request->validateWithBag('masuk', [
-            'jumlah'     => ['required', 'numeric', 'gt:0', 'max:99999999'],
+            'jumlah'     => ['required', 'integer', 'min:1', 'max:99999999'],
             'tanggal'    => ['required', 'date', 'before_or_equal:today'],
             'keterangan' => ['nullable', 'string', 'max:255'],
         ], [
             'jumlah.required'         => 'Jumlah stok masuk wajib diisi.',
-            'jumlah.numeric'          => 'Jumlah harus berupa angka.',
-            'jumlah.gt'               => 'Jumlah stok masuk harus lebih dari 0.',
+            'jumlah.integer'          => 'Jumlah harus berupa angka bulat (tanpa koma).',
+            'jumlah.min'              => 'Jumlah stok masuk minimal 1.',
             'jumlah.max'              => 'Jumlah terlalu besar.',
             'tanggal.required'        => 'Tanggal wajib diisi.',
             'tanggal.date'            => 'Format tanggal tidak benar.',
@@ -179,11 +258,11 @@ class StokController extends Controller
             'nama_bahan.unique'      => 'Nama bahan itu sudah ada.',
             'satuan.required'        => 'Satuan wajib diisi, misalnya kg, liter, atau pcs.',
             'satuan.max'             => 'Satuan maksimal 20 karakter.',
-            'jumlah_awal.numeric'    => 'Jumlah awal harus berupa angka.',
+            'jumlah_awal.integer'    => 'Jumlah awal harus berupa angka bulat (tanpa koma).',
             'jumlah_awal.min'        => 'Jumlah awal tidak boleh kurang dari 0.',
             'jumlah_awal.max'        => 'Jumlah awal terlalu besar.',
             'batas_minimum.required' => 'Batas minimum wajib diisi.',
-            'batas_minimum.numeric'  => 'Batas minimum harus berupa angka.',
+            'batas_minimum.integer'  => 'Batas minimum harus berupa angka bulat (tanpa koma).',
             'batas_minimum.min'      => 'Batas minimum tidak boleh kurang dari 0.',
             'batas_minimum.max'      => 'Batas minimum terlalu besar.',
         ];

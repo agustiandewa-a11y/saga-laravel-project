@@ -61,7 +61,7 @@
                     data-id="{{ $stok->id_stok }}"
                     data-nama="{{ $stok->nama_bahan }}"
                     data-satuan="{{ $stok->satuan }}"
-                    data-minimum="{{ (float) $stok->batas_minimum }}"><i class="bi bi-pencil"></i>Edit</button>
+                    data-minimum="{{ (int) $stok->batas_minimum }}"><i class="bi bi-pencil"></i>Edit</button>
                   <button type="button" class="btn-kecil hapus btn-hapus"
                     data-url="{{ route('owner.stok.destroy', $stok) }}"
                     data-nama="{{ $stok->nama_bahan }}"><i class="bi bi-trash"></i>Hapus</button>
@@ -80,7 +80,10 @@
 
       <!-- ===== Tabel 2: riwayat stok per tanggal ===== -->
       <section class="panel jarak-panel">
-        <div class="judul-panel"><h3>Riwayat stok</h3></div>
+        <div class="judul-panel" style="display:flex; justify-content:space-between; align-items:center;">
+          <h3>Riwayat stok</h3>
+          <a href="{{ route('owner.stok.rekap') }}" class="btn btn-lembut btn-auto"><i class="bi bi-calendar3"></i>Rekap Bulanan</a>
+        </div>
 
         <!-- Filter: langsung jalan saat tanggal dipilih atau nama bahan diketik (tanpa tombol) -->
         <form method="GET" action="{{ route('owner.stok.index') }}" class="filter-riwayat" id="formFilter">
@@ -195,13 +198,13 @@
           </div>
           <div class="field">
             <label for="inputMinimum">Batas minimum</label>
-            <input type="number" name="batas_minimum" id="inputMinimum" class="input" min="0" step="0.01" required
+            <input type="number" name="batas_minimum" id="inputMinimum" class="input" min="0" step="1" required
               value="{{ old('batas_minimum') }}" placeholder="contoh: 5">
           </div>
         </div>
         <div class="field" id="fieldJumlahAwal" @if ($sedangEdit) hidden @endif>
           <label for="inputJumlahAwal">Jumlah awal</label>
-          <input type="number" name="jumlah_awal" id="inputJumlahAwal" class="input" min="0" step="0.01"
+          <input type="number" name="jumlah_awal" id="inputJumlahAwal" class="input" min="0" step="1"
             value="{{ old('jumlah_awal') }}" placeholder="kosongkan kalau belum ada stok">
           <p class="bantuan">Jumlah awal otomatis tercatat di riwayat sebagai stok masuk.</p>
         </div>
@@ -237,7 +240,7 @@
         <div class="dua-isian">
           <div class="field">
             <label for="inputJumlahMasuk">Jumlah (<span id="satuanMasuk">{{ old('satuan_masuk') }}</span>)</label>
-            <input type="number" name="jumlah" id="inputJumlahMasuk" class="input" min="0.01" step="0.01" required
+            <input type="number" name="jumlah" id="inputJumlahMasuk" class="input" min="1" step="1" required
               value="{{ old('jumlah') }}" placeholder="contoh: 10">
           </div>
           <div class="field">

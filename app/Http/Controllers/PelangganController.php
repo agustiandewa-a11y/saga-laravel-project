@@ -32,8 +32,11 @@ class PelangganController extends Controller
             'kode'  => $meja->kode_qr,
         ]]);
 
-        // Semua menu beserta kategorinya, dikelompokkan per nama kategori
+        // Hanya menu dari kategori yang DITAMPILKAN, dikelompokkan per nama kategori.
+        // Kategori yang disembunyikan owner beserta semua menunya tidak ikut diambil,
+        // jadi tombol kategorinya di atas halaman juga ikut hilang.
         $daftarMenu = Menu::with('kategori')
+            ->whereHas('kategori', fn ($kategori) => $kategori->ditampilkan())
             ->orderBy('id_kategori')
             ->orderBy('id_menu')
             ->get()
@@ -52,9 +55,9 @@ class PelangganController extends Controller
     {
         $this->wajibScanMeja();
 
-        // Menu yang habis tidak bisa ditambahkan
-        if ($menu->status !== 'tersedia') {
-            return back()->with('gagal', "{$menu->nama_menu} sedang habis.");
+        // Menu yang habis atau kategorinya disembunyikan tidak bisa ditambahkan
+        if (! $this->bisaDipesan($menu)) {
+            return back()->with('gagal', "{$menu->nama_menu} sedang tidak tersedia.");
         }
 
         $keranjang = session('keranjang', []);
@@ -124,7 +127,8 @@ class PelangganController extends Controller
         $pesanan = DB::transaction(function () use ($keranjang, $nama) {
             // Ambil ulang menu dari database. Harga TIDAK diambil dari browser atau session.
             // lockForUpdate = baris menu dikunci sebentar, supaya status/harganya tidak berubah di tengah proses
-            $daftarMenu = Menu::whereIn('id_menu', array_keys($keranjang))
+            $daftarMenu = Menu::with('kategori')
+                ->whereIn('id_menu', array_keys($keranjang))
                 ->lockForUpdate()
                 ->get()
                 ->keyBy('id_menu');
@@ -135,11 +139,11 @@ class PelangganController extends Controller
             foreach ($keranjang as $idMenu => $isi) {
                 $menu = $daftarMenu->get($idMenu);
 
-                // Menu sudah dihapus owner atau sedang habis: pesanan ditolak
-                if (! $menu || $menu->status !== 'tersedia') {
+                // Menu sudah dihapus, sedang habis, atau kategorinya disembunyikan: pesanan ditolak
+                if (! $menu || ! $this->bisaDipesan($menu)) {
                     $namaMenu = $menu->nama_menu ?? 'Salah satu menu';
                     throw ValidationException::withMessages([
-                        'keranjang' => "{$namaMenu} sedang habis. Hapus dulu dari keranjang, lalu pesan lagi.",
+                        'keranjang' => "{$namaMenu} sedang tidak tersedia. Hapus dulu dari keranjang, lalu pesan lagi.",
                     ]);
                 }
 
@@ -227,6 +231,14 @@ class PelangganController extends Controller
         return view('pelanggan.riwayat', ['daftarPesanan' => $daftarPesanan]);
     }
 
+    // Menu boleh dipesan kalau statusnya "tersedia" DAN kategorinya "ditampilkan"
+    private function bisaDipesan(Menu $menu): bool
+    {
+        return $menu->status === 'tersedia'
+            && $menu->kategori
+            && $menu->kategori->status === 'ditampilkan';
+    }
+
     // Pelanggan hanya boleh membuka pesanannya sendiri
     // (supaya orang lain tidak bisa mengintip dengan mengganti angka di alamat)
     private function wajibPemilikPesanan(Pesanan $pesanan): void
@@ -284,7 +296,10 @@ class PelangganController extends Controller
     private function ringkasan(): array
     {
         $keranjang = session('keranjang', []);
-        $daftarMenu = Menu::whereIn('id_menu', array_keys($keranjang))->get()->keyBy('id_menu');
+        $daftarMenu = Menu::with('kategori')
+            ->whereIn('id_menu', array_keys($keranjang))
+            ->get()
+            ->keyBy('id_menu');
 
         $item = [];
         $totalPorsi = 0;
@@ -296,7 +311,8 @@ class PelangganController extends Controller
                 continue;     // menu sudah dihapus owner, dilewati
             }
 
-            $tersedia = $menu->status === 'tersedia';
+            // Menu habis ATAU kategorinya disembunyikan = tidak dihitung ke total
+            $tersedia = $this->bisaDipesan($menu);
             $subtotal = $tersedia ? $menu->harga_jual * $isi['jumlah'] : 0;
 
             $item[] = [

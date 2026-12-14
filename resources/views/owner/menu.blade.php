@@ -6,7 +6,7 @@
       <div class="atas">
         <div>
           <h1 class="judul-halaman">Kelola Menu</h1>
-          <p class="tanggal">Tambah, ubah, dan hapus menu serta kategori Cafe Saga.</p>
+          <p class="tanggal">Tambah, ubah, dan hapus menu, serta atur kategori Cafe Saga.</p>
         </div>
         <!-- Tombol utama berubah sesuai tab yang sedang dibuka -->
         @if ($tab === 'kategori')
@@ -65,8 +65,7 @@
                       data-status="{{ $menu->status }}"><i class="bi bi-pencil"></i>Edit</button>
                     <button type="button" class="btn-kecil hapus btn-hapus"
                       data-url="{{ route('owner.menu.destroy', $menu) }}"
-                      data-nama="{{ $menu->nama_menu }}"
-                      data-jenis="menu"><i class="bi bi-trash"></i>Hapus</button>
+                      data-nama="{{ $menu->nama_menu }}"><i class="bi bi-trash"></i>Hapus</button>
                   </td>
                 </tr>
               @empty
@@ -88,6 +87,7 @@
                 <th>No</th>
                 <th>Nama kategori</th>
                 <th>Jumlah menu</th>
+                <th>Status</th>
                 <th>Aksi</th>
               </tr>
             </thead>
@@ -98,25 +98,25 @@
                   <td><b>{{ $kategori->nama_kategori }}</b></td>
                   <td>{{ $kategori->menu_count }} menu</td>
                   <td>
+                    <span class="status {{ $kategori->status === 'ditampilkan' ? 'ada' : 'sembunyi' }}">{{ ucfirst($kategori->status) }}</span>
+                  </td>
+                  <td>
                     <button type="button" class="btn-kecil btn-edit-kategori"
                       data-url="{{ route('owner.kategori.update', $kategori) }}"
                       data-id="{{ $kategori->id_kategori }}"
-                      data-nama="{{ $kategori->nama_kategori }}"><i class="bi bi-pencil"></i>Edit</button>
-                    <button type="button" class="btn-kecil hapus btn-hapus"
-                      data-url="{{ route('owner.kategori.destroy', $kategori) }}"
                       data-nama="{{ $kategori->nama_kategori }}"
-                      data-jenis="kategori"><i class="bi bi-trash"></i>Hapus</button>
+                      data-status="{{ $kategori->status }}"><i class="bi bi-pencil"></i>Edit</button>
                   </td>
                 </tr>
               @empty
                 <tr>
-                  <td colspan="4" class="kosong">Belum ada kategori. Klik "Tambah kategori" untuk mulai.</td>
+                  <td colspan="5" class="kosong">Belum ada kategori. Klik "Tambah kategori" untuk mulai.</td>
                 </tr>
               @endforelse
             </tbody>
           </table>
           @include('partials.halaman', ['data' => $halamanKategori, 'satuan' => 'kategori'])
-          <p class="bantuan">Kategori yang masih dipakai menu tidak bisa dihapus.</p>
+          <p class="bantuan">Kategori yang disembunyikan beserta semua menunya tidak tampil di halaman pelanggan. Datanya tetap tersimpan.</p>
         </section>
       @endif
 @endsection
@@ -228,6 +228,16 @@
             value="{{ old('nama_kategori') }}" placeholder="contoh: Makanan">
         </div>
 
+        <!-- Status hanya muncul saat Edit kategori. Kategori baru selalu ditampilkan. -->
+        <div class="field" id="fieldStatusKategori" @if (! $sedangEditKategori) hidden @endif>
+          <label for="inputStatusKategori">Status</label>
+          <select name="status_kategori" id="inputStatusKategori" class="input">
+            <option value="ditampilkan" @selected(old('status_kategori', 'ditampilkan') === 'ditampilkan')>Ditampilkan</option>
+            <option value="disembunyikan" @selected(old('status_kategori') === 'disembunyikan')>Disembunyikan</option>
+          </select>
+          <p class="bantuan">Kalau disembunyikan, kategori ini dan semua menunya tidak tampil di halaman pelanggan.</p>
+        </div>
+
         <div class="tombol">
           <button type="button" class="btn btn-lembut tutup-popup">Batal</button>
           <button type="submit" class="btn btn-utama">Simpan</button>
@@ -236,10 +246,10 @@
     </div>
   </div>
 
-  <!-- ===== Pop up konfirmasi hapus (dipakai untuk menu dan kategori) ===== -->
+  <!-- ===== Pop up konfirmasi hapus menu ===== -->
   <div class="overlay" id="popupHapus" role="dialog" aria-modal="true" aria-labelledby="judulHapus">
     <div class="modal">
-      <h3 id="judulHapus">Hapus?</h3>
+      <h3 id="judulHapus">Hapus menu?</h3>
       <p><b id="namaHapus"></b> akan dihapus dari daftar.</p>
       <div class="tombol">
         <button type="button" class="btn btn-lembut tutup-popup">Batal</button>
@@ -378,6 +388,10 @@
 
     // ================= KATEGORI (tab Kategori) =================
 
+    const fieldStatusKategori = document.getElementById("fieldStatusKategori");
+    const inputStatusKategori = document.getElementById("inputStatusKategori");
+
+    // Tambah kategori: isian status disembunyikan, kategori baru otomatis ditampilkan
     const btnTambahKategori = document.getElementById("btnTambahKategori");
     if (btnTambahKategori) {
       btnTambahKategori.addEventListener("click", function () {
@@ -385,30 +399,34 @@
         document.getElementById("methodKategori").value = "POST";
         document.getElementById("idEditKategori").value = "";
         document.getElementById("inputNamaKategori").value = "";
+        inputStatusKategori.value  = "ditampilkan";
+        fieldStatusKategori.hidden = true;
         document.getElementById("judulKategori").textContent = "Tambah kategori";
         hapusPesanLama();
         popupKategori.classList.add("tampil");
       });
     }
 
+    // Edit kategori: nama dan status diisi sesuai kategori yang dipilih
     document.querySelectorAll(".btn-edit-kategori").forEach(function (tombol) {
       tombol.addEventListener("click", function () {
         formKategori.action = tombol.dataset.url;
         document.getElementById("methodKategori").value = "PUT";
         document.getElementById("idEditKategori").value = tombol.dataset.id;
         document.getElementById("inputNamaKategori").value = tombol.dataset.nama;
+        inputStatusKategori.value  = tombol.dataset.status;
+        fieldStatusKategori.hidden = false;
         document.getElementById("judulKategori").textContent = "Edit kategori";
         hapusPesanLama();
         popupKategori.classList.add("tampil");
       });
     });
 
-    // ================= HAPUS (menu dan kategori) =================
+    // ================= HAPUS MENU =================
 
     document.querySelectorAll(".btn-hapus").forEach(function (tombol) {
       tombol.addEventListener("click", function () {
         document.getElementById("formHapus").action = tombol.dataset.url;
-        document.getElementById("judulHapus").textContent = tombol.dataset.jenis === "kategori" ? "Hapus kategori?" : "Hapus menu?";
         document.getElementById("namaHapus").textContent = tombol.dataset.nama;
         popupHapus.classList.add("tampil");
       });

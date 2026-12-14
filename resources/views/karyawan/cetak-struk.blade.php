@@ -91,8 +91,8 @@
     <div class="tengah judul">CAFE SAGA</div>
     <div class="tengah jenis">STRUK WAITER</div>
 
-    <div class="meja-besar">MEJA {{ $pesanan->meja->nomor_meja }}</div>
     <div class="nama-besar">{{ $nama }}</div>
+    <div class="meja-besar">MEJA {{ $pesanan->meja->nomor_meja }}</div>
 
     <div class="baris">
       <span>#{{ $pesanan->id_pesanan }}</span>

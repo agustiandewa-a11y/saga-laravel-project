@@ -12,11 +12,15 @@ class KategoriController extends Controller
     // Dipakai oleh dua tempat:
     // 1. tab Kategori (formulir biasa, halaman dimuat ulang)
     // 2. tombol + di formulir menu (dikirim lewat JavaScript, jawabannya berupa JSON)
+    // Kategori baru selalu berstatus "ditampilkan"
     public function store(Request $request)
     {
         $data = $this->validasi($request);
 
-        $kategori = Kategori::create($data);
+        $kategori = Kategori::create([
+            'nama_kategori' => $data['nama_kategori'],
+            'status'        => 'ditampilkan',
+        ]);
 
         // Kalau dikirim dari tombol + (JavaScript), kirim balik data kategori yang baru
         if ($request->expectsJson()) {
@@ -31,44 +35,44 @@ class KategoriController extends Controller
             ->with('sukses', 'Kategori berhasil ditambahkan.');
     }
 
-    // ===== UPDATE: ganti nama kategori =====
+    // ===== UPDATE: ganti nama dan status kategori =====
     public function update(Request $request, Kategori $kategori)
     {
         $data = $this->validasi($request, $kategori->id_kategori);
 
-        $kategori->update($data);
+        // Kalau status tidak dikirim, status lama dipertahankan
+        $statusBaru = $data['status_kategori'] ?? $kategori->status;
+
+        $kategori->update([
+            'nama_kategori' => $data['nama_kategori'],
+            'status'        => $statusBaru,
+        ]);
+
+        $pesan = $statusBaru === 'disembunyikan'
+            ? "Kategori {$kategori->nama_kategori} disembunyikan. Semua menunya tidak tampil di halaman pelanggan."
+            : 'Kategori berhasil diperbarui.';
 
         return redirect()
             ->route('owner.menu.index', ['tab' => 'kategori'])
-            ->with('sukses', 'Nama kategori berhasil diubah.');
+            ->with('sukses', $pesan);
     }
 
-    // ===== DELETE: hapus kategori (hanya kalau belum dipakai menu) =====
-    public function destroy(Kategori $kategori)
-    {
-        if ($kategori->menu()->exists()) {
-            return redirect()
-                ->route('owner.menu.index', ['tab' => 'kategori'])
-                ->with('gagal', "Kategori {$kategori->nama_kategori} masih dipakai menu, jadi tidak bisa dihapus. Pindahkan dulu menunya ke kategori lain.");
-        }
+    // Catatan: fungsi hapus kategori sengaja tidak ada.
+    // Kategori yang tidak dijual lagi cukup disembunyikan, supaya riwayat
+    // pesanan, struk, dan laporan keuangan yang memakai menunya tetap utuh.
 
-        $kategori->delete();
-
-        return redirect()
-            ->route('owner.menu.index', ['tab' => 'kategori'])
-            ->with('sukses', 'Kategori berhasil dihapus.');
-    }
-
-    // Aturan pengecekan nama kategori (error disimpan di "kantong" kategori,
+    // Aturan pengecekan isian kategori (error disimpan di "kantong" kategori,
     // supaya tidak tertukar dengan error formulir menu)
     private function validasi(Request $request, ?int $idKategori = null): array
     {
         return $request->validateWithBag('kategori', [
-            'nama_kategori' => ['required', 'string', 'max:100', Rule::unique('kategori', 'nama_kategori')->ignore($idKategori, 'id_kategori')],
+            'nama_kategori'   => ['required', 'string', 'max:100', Rule::unique('kategori', 'nama_kategori')->ignore($idKategori, 'id_kategori')],
+            'status_kategori' => ['nullable', Rule::in(['ditampilkan', 'disembunyikan'])],
         ], [
             'nama_kategori.required' => 'Nama kategori wajib diisi.',
             'nama_kategori.max'      => 'Nama kategori maksimal 100 karakter.',
             'nama_kategori.unique'   => 'Kategori itu sudah ada.',
+            'status_kategori.in'     => 'Status kategori tidak dikenali.',
         ]);
     }
 }

@@ -2477,3 +2477,13 @@ a.btn {
   color: #123821;
   cursor: pointer;
 }
+/* ===== Label status kategori disembunyikan (abu-abu) ===== */
+.status.sembunyi {
+  background: #eceff1;
+  color: #607d8b;
+}
+
+/* Isian yang disembunyikan lewat atribut hidden benar-benar tidak tampil */
+.field[hidden] {
+  display: none;
+}

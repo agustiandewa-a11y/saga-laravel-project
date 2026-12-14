@@ -13,7 +13,7 @@ return new class extends Migration
             $table->foreignId('id_stok')->constrained('stok', 'id_stok');
             $table->foreignId('id_user')->constrained('users', 'id_user');
             $table->enum('jenis', ['masuk', 'keluar']);
-            $table->decimal('jumlah', 10, 2);
+            $table->unsignedInteger('jumlah');              
             $table->dateTime('tanggal')->useCurrent();
             $table->text('keterangan')->nullable();
             $table->timestamps();

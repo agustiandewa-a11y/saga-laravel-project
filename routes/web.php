@@ -67,7 +67,6 @@ Route::middleware('auth')->group(function () {
         // Kategori menu (dikelola dari tab Kategori di halaman Kelola Menu, tanpa menu sidebar sendiri)
         Route::post('/kategori', [KategoriController::class, 'store'])->name('owner.kategori.store');
         Route::put('/kategori/{kategori}', [KategoriController::class, 'update'])->name('owner.kategori.update');
-        Route::delete('/kategori/{kategori}', [KategoriController::class, 'destroy'])->name('owner.kategori.destroy');
 
         // Daftar Transaksi
         Route::get('/transaksi', [TransaksiController::class, 'index'])->name('owner.transaksi');
@@ -86,6 +85,7 @@ Route::middleware('auth')->group(function () {
 
         // Kelola Stok
         Route::get('/stok', [StokController::class, 'index'])->name('owner.stok.index');
+        Route::get('/stok/rekap', [StokController::class, 'rekap'])->name('owner.stok.rekap');
         Route::post('/stok', [StokController::class, 'store'])->name('owner.stok.store');
         Route::put('/stok/{stok}', [StokController::class, 'update'])->name('owner.stok.update');
         Route::delete('/stok/{stok}', [StokController::class, 'destroy'])->name('owner.stok.destroy');
