@@ -22,12 +22,14 @@
         <div class="pesan-error tampil"><i class="bi bi-exclamation-circle"></i><span>{{ session('gagal') }}</span></div>
       @endif
 
-      <!-- Alamat dasar web. Untuk demo dengan HP, ganti dengan IP laptop (HP dan laptop satu WiFi) -->
+      <!-- Alamat dasar web untuk isi QR.
+           Diambil dari APP_URL di .env, bukan dari alamat yang sedang dibuka di browser.
+           Untuk demo dengan HP: isi APP_URL dengan IP laptop (HP dan laptop satu jaringan). -->
       <section class="panel panel-form alamat-qr">
         <div class="field">
           <label for="alamatDasar">Alamat dasar</label>
-          <input type="text" id="alamatDasar" class="input" value="{{ url('/') }}">
-          <p class="bantuan">Contoh untuk demo HP: http://192.168.1.5/saga-laravel/public</p>
+          <input type="text" id="alamatDasar" class="input" value="{{ rtrim(config('app.url'), '/') }}">
+          <p class="bantuan">Diambil dari APP_URL di file .env. Untuk demo HP, isi dengan IP laptop, contoh: http://192.168.1.5/saga-laravel/public</p>
         </div>
       </section>
 

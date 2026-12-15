@@ -4,6 +4,8 @@
 
 @section('isi')
       @php $rp = fn ($angka) => 'Rp' . number_format($angka, 0, ',', '.'); @endphp
+      @php $jam = (int) now()->format('G'); @endphp
+      @php $sapaan = $jam < 4 ? 'Selamat malam' : ($jam < 10 ? 'Selamat pagi' : ($jam < 15 ? 'Selamat siang' : ($jam < 18 ? 'Selamat sore' : 'Selamat malam'))); @endphp
 
       <div class="atas">
         <p class="tanggal">{{ now()->locale('id')->translatedFormat('l, j F Y') }}</p>
@@ -12,10 +14,9 @@
 
       <!-- ===== Banner sapaan + total penjualan hari ini (data dari database) ===== -->
       <section class="banner">
-        <div class="hiasan" aria-hidden="true"><span class="daun kiri-bawah"></span><span class="daun kanan-bawah"></span></div>
         <div>
+          <p class="sapa-waktu">{{ $sapaan }}</p>
           <h2>Halo, {{ auth()->user()->nama }}</h2>
-          <p>Ini ringkasan Cafe Saga hari ini.</p>
         </div>
         <div class="angka-utama">
           <small>Total penjualan hari ini</small>
@@ -43,7 +44,7 @@
       </section>
 
       <div class="dua-kolom">
-        <!-- ===== Stok bahan baku: cekBatasMinimum, yang menipis ditandai merah ===== -->
+        <!-- ===== Stok bahan baku: yang menipis ditandai merah ===== -->
         <section class="panel">
           <div class="judul-panel">
             <h3>Stok bahan baku</h3>
@@ -51,12 +52,7 @@
           </div>
           <ul class="stok">
             @forelse ($daftarStok as $stok)
-              @php
-                // Batang penuh kalau stok sudah 3 kali batas minimum
-                $persen = $stok->batas_minimum > 0
-                    ? min(100, $stok->jumlah / ($stok->batas_minimum * 3) * 100)
-                    : 100;
-              @endphp
+              @php $persen = $stok->batas_minimum > 0 ? min(100, $stok->jumlah / ($stok->batas_minimum * 3) * 100) : 100; @endphp
               <li class="{{ $stok->menipis() ? 'menipis' : '' }}">
                 <div class="baris-stok">
                   <b>{{ $stok->nama_bahan }}</b>

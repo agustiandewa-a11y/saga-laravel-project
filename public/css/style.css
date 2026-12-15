@@ -2487,3 +2487,71 @@ a.btn {
 .field[hidden] {
   display: none;
 }
+
+@media screen and (min-width: 861px) {
+  .sidebar {
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+  }
+
+
+  .sidebar .nav {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(252, 249, 245, .25) transparent;
+  }
+}
+
+.banner .hiasan,
+.sidebar .hiasan {
+  display: none;
+}
+
+.banner {
+  align-items: center;
+}
+
+/* Tulisan kecil "Selamat pagi/siang/sore/malam" */
+.banner .sapa-waktu {
+  color: var(--kuningan);
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.banner h2 {
+  margin-bottom: 0;
+}
+
+
+.banner .angka-utama {
+  border-left: 1px solid rgba(252, 249, 245, .18);
+  padding-left: 28px;
+}
+
+
+@media (max-width: 860px) {
+  .banner .angka-utama {
+    border-left: none;
+    padding-left: 0;
+    border-top: 1px solid rgba(252, 249, 245, .18);
+    padding-top: 16px;
+  }
+}
+
+.panel-form {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+
+.konten:has(.panel-form) > .atas {
+  max-width: 480px;
+  margin-left: auto;
+  margin-right: auto;
+  justify-content: center;
+  text-align: center;
+}
