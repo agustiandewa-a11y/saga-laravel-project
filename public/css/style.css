@@ -134,7 +134,7 @@ a {
 
 .merek b {
   font-family: var(--font-judul);
-  font-size: 22px;
+  font-size: 30px;
   display: block;
 }
 
@@ -1223,11 +1223,12 @@ body.plg {
   font-weight: 700;
   font-size: 13px;
   background: #fff;
+   color: var(--hutan);
   border: 2px solid var(--garis);
 }
 
 .plg-tahapan li.aktif {
-  color: var(--hutan);
+  color: var(--susu);
   font-weight: 700;
 }
 
@@ -2230,7 +2231,7 @@ a.btn {
 .plg a.plg-meja,
 .plg .plg-meja { min-height: 38px; background: var(--gradasi); }
 .plg .plg-meja.plg-riwayat { background: #fff; }
-.plg .plg-tahapan { padding: 12px 4px; background: #fff; border-radius: 18px; box-shadow: var(--bayang); }
+.plg .plg-tahapan { padding: 12px 4px; background: var(--hutan); border-radius: 18px; box-shadow: var(--bayang); }
 .plg .plg-tahapan li.aktif .plg-nomor { box-shadow: 0 0 0 4px var(--daun-muda); }
 .plg .plg-sapa h1 { font-size: 26px; }
 
@@ -2258,16 +2259,29 @@ a.btn {
   box-shadow: var(--bayang);
 }
 /* hiasan daun SAGA sebagai pengganti foto */
-.plg .plg-kelompok .plg-daftar li::before {
-  content: "";
-  height: 64px;
-  border-radius: 40px 10px;
+/* wadah foto menu (dengan fallback hiasan daun SAGA jika foto belum tersedia) */
+/* wadah foto menu (dengan fallback hiasan daun SAGA jika foto belum tersedia) */
+.plg .plg-foto {
+  width: 100%;
+  height: 140px;
+  padding: 8px;
+  border-radius: 28px 10px;
   background: linear-gradient(135deg, var(--daun-muda), #EFE6D6);
+  overflow: hidden;
+  flex-shrink: 0;
 }
-.plg .plg-kelompok li > :first-child { flex: 1; }
+
+.plg .plg-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.plg .plg-kelompok .plg-info { flex: 1; }
 .plg .plg-kelompok li > :last-child { align-self: flex-end; }
 .plg .plg-kelompok li.habis { box-shadow: none; background: var(--susu-2); }
-.plg .plg-kelompok li.habis::before { opacity: .4; }
+.plg .plg-kelompok li.habis .plg-foto { opacity: .45; filter: grayscale(35%); }
 .plg .plg-tambah { min-width: 44px; height: 44px; background: var(--gradasi); }
 .plg .plg-tambah:active { transform: scale(.92); }
 
@@ -2283,6 +2297,59 @@ a.btn {
 .plg .input,
 .plg .plg-catatan { font-size: 16px; }
 .plg .plg-total { border-left: 5px solid var(--hutan); }
+
+/* ----- Pilihan suhu (Ice / Hot) gaya radio button ----- */
+.plg .plg-pilih-suhu {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.plg .plg-suhu {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 14px;
+  background: #fff;
+  border: 1.5px solid var(--garis);
+  border-radius: 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--arang);
+  cursor: pointer;
+  transition: border-color .15s, background .15s, color .15s;
+}
+
+.plg .plg-suhu::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid var(--abu);
+  background: #fff;
+  box-sizing: border-box;
+  transition: border-color .15s, background .15s, box-shadow .15s;
+}
+
+.plg .plg-suhu.terpilih {
+  border-color: var(--hutan);
+  background: var(--daun-muda);
+  color: var(--hutan);
+  font-weight: 700;
+}
+
+.plg .plg-suhu.terpilih::before {
+  border-color: var(--hutan);
+  background: var(--hutan);
+  box-shadow: inset 0 0 0 3px #fff;
+}
+
+.plg .plg-suhu:active {
+  transform: scale(0.98);
+}
 
 /* ----- Tombol ----- */
 .plg .btn { min-height: 50px; border-radius: 16px; }

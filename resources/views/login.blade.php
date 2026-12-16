@@ -29,7 +29,7 @@
     <!-- ===== Panel kanan: formulir login ===== -->
     <section class="login-form">
       <div class="form-box">
-        <h2>Masuk ke sistem</h2>
+        <h2>Silahkan login untuk masuk ke sistem.</h2>
         <p class="sub">Untuk owner dan karyawan Cafe Saga.</p>
 
         <!-- Pesan berhasil (contoh: setelah kata sandi diganti lewat lupa kata sandi) -->

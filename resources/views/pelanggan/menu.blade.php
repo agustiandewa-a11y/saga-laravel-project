@@ -28,11 +28,14 @@
           <ul class="plg-daftar">
             @foreach ($menuKategori as $menu)
               <li id="menu-{{ $menu->id_menu }}" class="{{ $menu->status === 'habis' ? 'habis' : '' }}">
-                <div>
+                <div class="plg-foto">
+                  <img src="{{ asset('Aset/' . str_replace('/', '-', $menu->nama_menu) . '.png') }}"
+                    alt="{{ $menu->nama_menu }}" loading="lazy" onerror="this.remove()">
+                </div>
+                <div class="plg-info">
                   <b>{{ $menu->nama_menu }}</b>
                   <span class="plg-harga">Rp{{ number_format($menu->harga_jual, 0, ',', '.') }}</span>
                   @if (str_contains($menu->nama_menu, 'Ice/Hot'))
-                    <small>Tulis ice atau hot di catatan pesanan</small>
                   @endif
                 </div>
 

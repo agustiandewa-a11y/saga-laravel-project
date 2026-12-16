@@ -5,7 +5,7 @@
 @section('isi')
       <div class="plg-sapa">
         <h1>Keranjang</h1>
-        <p>Cek pesananmu. Tulis pilihan ice atau hot dan permintaan lain di catatan.</p>
+        <p>Cek pesananmu, pilih varian suhu, dan tambahkan catatan bila perlu.</p>
       </div>
 
       @if (session('sukses'))
@@ -54,9 +54,20 @@
                   <button type="button" class="plg-hapus">Hapus</button>
                 </div>
 
+                @if (str_contains($menu->nama_menu, 'Ice/Hot'))
+                  <div class="plg-pilih-suhu" role="group" aria-label="Pilih suhu {{ $menu->nama_menu }}">
+                    <button type="button" class="plg-suhu" data-suhu="Ice">
+                      <i class="bi bi-snow"></i> Ice
+                    </button>
+                    <button type="button" class="plg-suhu" data-suhu="Hot">
+                      <i class="bi bi-cup-hot"></i> Hot
+                    </button>
+                  </div>
+                @endif
+
                 <input type="text" name="catatan[{{ $menu->id_menu }}]" value="{{ $item['catatan'] }}" maxlength="100"
                   class="input plg-catatan"
-                  placeholder="{{ str_contains($menu->nama_menu, 'Ice/Hot') ? 'Tulis ice atau hot, contoh: ice, less sugar' : 'Catatan (opsional)' }}">
+                  placeholder="{{ str_contains($menu->nama_menu, 'Ice/Hot') ? 'Catatan tambahan, contoh: less sugar' : 'Catatan (opsional)' }}">
               </li>
             @endforeach
           </ul>
@@ -102,14 +113,14 @@
             @else
               <p>Atas nama: <b id="namaKonfirmasi"></b></p>
 
-              <ul class="plg-daftar">
+              <ul class="plg-daftar" id="daftarKonfirmasi">
                 @foreach ($ringkasan['item'] as $item)
                   <li>
                     <div>
                       <b>{{ $item['jumlah'] }}x {{ $item['menu']->nama_menu }}</b>
-                      @if ($item['catatan'] !== '')
-                        <small>Catatan: {{ $item['catatan'] }}</small>
-                      @endif
+                      <small class="plg-konfirmasi-catatan" @if ($item['catatan'] === '') hidden @endif>
+                        Catatan: {{ $item['catatan'] }}
+                      </small>
                     </div>
                     <span class="plg-harga">Rp{{ number_format($item['subtotal'], 0, ',', '.') }}</span>
                   </li>
@@ -135,6 +146,40 @@
 
 @section('script')
   <script>
+    // ===== Pilihan tombol Ice / Hot otomatis masuk ke kotak catatan =====
+    document.querySelectorAll(".plg-keranjang li").forEach(function (barisMenu) {
+      const grupSuhu = barisMenu.querySelector(".plg-pilih-suhu");
+      const inputCatatan = barisMenu.querySelector(".plg-catatan");
+      if (!grupSuhu || !inputCatatan) return;
+
+      const tombolSuhu = grupSuhu.querySelectorAll(".plg-suhu");
+
+      function perbaruiCatatanSuhu(suhuDipilih) {
+        tombolSuhu.forEach(function (btn) {
+          btn.classList.toggle("terpilih", btn.dataset.suhu === suhuDipilih);
+        });
+
+        // Ambil teks catatan selain "Ice" atau "Hot" di awal kalimat
+        const teksLama = inputCatatan.value.trim();
+        const tambahan = teksLama.replace(/^(ice|hot)(\s*,\s*|\s+)?/i, "").trim();
+        inputCatatan.value = tambahan ? suhuDipilih + ", " + tambahan : suhuDipilih;
+      }
+
+      // Cek nilai awal saat halaman dibuka (default: Ice jika masih kosong)
+      const awal = inputCatatan.value.trim();
+      if (/^hot\b/i.test(awal)) {
+        perbaruiCatatanSuhu("Hot");
+      } else {
+        perbaruiCatatanSuhu("Ice");
+      }
+
+      tombolSuhu.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          perbaruiCatatanSuhu(btn.dataset.suhu);
+        });
+      });
+    });
+
     const formKeranjang = document.getElementById("formKeranjang");
 
     if (formKeranjang) {
@@ -179,6 +224,16 @@
         errorNama.hidden = true;
         inputNama.classList.remove("salah");
         if (namaKonfirmasi) namaKonfirmasi.textContent = nama;
+
+        const semuaCatatanInput = document.querySelectorAll(".plg-keranjang .plg-catatan");
+        const semuaCatatanPopup = document.querySelectorAll("#daftarKonfirmasi .plg-konfirmasi-catatan");
+        semuaCatatanInput.forEach(function (inp, idx) {
+          if (!semuaCatatanPopup[idx]) return;
+          const isi = inp.value.trim();
+          semuaCatatanPopup[idx].textContent = isi ? "Catatan: " + isi : "";
+          semuaCatatanPopup[idx].hidden = isi === "";
+        });
+
         popupPesan.classList.add("tampil");
       });
 
