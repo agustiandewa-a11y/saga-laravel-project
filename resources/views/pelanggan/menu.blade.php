@@ -5,7 +5,7 @@
 @section('isi')
       <div class="plg-sapa">
         <h1>Mau pesan apa hari ini?</h1>
-        <p>Pilih menu dan kirim pesanan, lalu bayar di kasir. Pesananmu dibuat setelah pembayaran dikonfirmasi.</p>
+        <p>Pilih menu dan kirim pesanan, lalu bayar di kasir. Pesanan kamu akan dibuat setelah pembayaran dikonfirmasi.</p>
       </div>
 
       <!-- Pintasan kategori: awalnya satu baris, bisa dibuka (Lihat semua) dan ditutup lagi -->

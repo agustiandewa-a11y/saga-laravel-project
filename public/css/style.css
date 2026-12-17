@@ -1138,7 +1138,7 @@ a {
    ========================================================= */
 
 body.plg {
-  background: var(--susu);
+  background: var(--daun);
 }
 
 /* Lebar maksimal seukuran layar HP, di tengah kalau dibuka di laptop */
@@ -1162,7 +1162,7 @@ body.plg {
   gap: 10px;
   font-family: var(--font-judul);
   font-size: 18px;
-  color: var(--hutan);
+  color: var(--susu);
 }
 
 .plg-merek img {
@@ -1199,7 +1199,7 @@ body.plg {
   gap: 6px;
   text-align: center;
   font-size: 11px;
-  color: var(--abu);
+  color: rgba(252, 249, 245, .72);
   position: relative;
 }
 
@@ -1252,13 +1252,13 @@ body.plg {
 .plg-sapa h1 {
   font-family: var(--font-judul);
   font-size: 24px;
-  color: var(--hutan);
+  color: var(--susu);
   margin: 0 0 6px;
 }
 
 .plg-sapa p {
   font-size: 14px;
-  color: var(--abu);
+  color: var(--susu);
   margin: 0 0 16px;
 }
 
@@ -1296,7 +1296,7 @@ body.plg {
 .plg-kelompok h2 {
   font-family: var(--font-judul);
   font-size: 18px;
-  color: var(--hutan);
+  color: var(--susu);
   margin: 18px 0 8px;
 }
 
@@ -2221,7 +2221,7 @@ a.btn {
    Semua diawali .plg, jadi halaman owner & karyawan tidak berubah
    ========================================================= */
 .plg {
-  --gradasi: linear-gradient(135deg, #103217 40%, #8E7A55);
+  --gradasi: linear-gradient(135deg, #103217 0%, #244F2E 50%);
   --bayang: 0 6px 18px rgba(16, 50, 23, .08);
   -webkit-tap-highlight-color: transparent;
 }
@@ -2233,12 +2233,13 @@ a.btn {
 .plg .plg-meja.plg-riwayat { background: #fff; }
 .plg .plg-tahapan { padding: 12px 4px; background: var(--hutan); border-radius: 18px; box-shadow: var(--bayang); }
 .plg .plg-tahapan li.aktif .plg-nomor { box-shadow: 0 0 0 4px var(--daun-muda); }
-.plg .plg-sapa h1 { font-size: 26px; }
+.plg .plg-sapa h1 { font-size: 26px; color: #fff;}
+.plg .plg-sapa p { color: #fff; }
 
 /* ----- Kategori ----- */
-.plg .plg-kategori { margin: 0 -16px; padding: 10px 16px; scrollbar-width: none; }
+.plg .plg-kategori { margin: 0 -16px; padding: 10px 16px; padding-bottom: 16px; scrollbar-width: none; }
 .plg .plg-kategori::-webkit-scrollbar { display: none; }
-.plg .plg-kategori a { padding: 10px 18px; border: 1.5px solid var(--daun-muda); }
+.plg .plg-kategori a { padding: 10px 18px; border: none; box-shadow: 0 2px 6px rgba(16, 50, 23, .50); }
 .plg .plg-kategori a:active { background: var(--hutan); color: var(--susu); }
 
 /* ----- Menu: kartu dua kolom seperti referensi ----- */
@@ -2256,7 +2257,7 @@ a.btn {
   background: #fff;
   border: 1px solid var(--garis);
   border-radius: 18px;
-  box-shadow: var(--bayang);
+  box-shadow: 0 8px 20px rgba(16, 50, 23, .50);
 }
 /* hiasan daun SAGA sebagai pengganti foto */
 /* wadah foto menu (dengan fallback hiasan daun SAGA jika foto belum tersedia) */
@@ -2505,6 +2506,7 @@ a.btn {
   overflow: hidden;
   white-space: normal;
   transition: max-height 0.25s ease;
+  background: var(--daun);
 }
 .plg-lihat-kategori {
   display: inline-flex;
@@ -2541,9 +2543,11 @@ a.btn {
   font: inherit;
   font-size: 14px;
   font-weight: 600;
-  color: #123821;
+  color: var(--susu);
   cursor: pointer;
 }
+
+
 /* ===== Label status kategori disembunyikan (abu-abu) ===== */
 .status.sembunyi {
   background: #eceff1;
