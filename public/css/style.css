@@ -2220,6 +2220,11 @@ a.btn {
    PELANGGAN: GAYA BARU (KHUSUS HP)
    Semua diawali .plg, jadi halaman owner & karyawan tidak berubah
    ========================================================= */
+
+html:has(.plg) {
+  scroll-behavior: smooth;
+}
+
 .plg {
   --gradasi: linear-gradient(135deg, #103217 0%, #244F2E 50%);
   --bayang: 0 6px 18px rgba(16, 50, 23, .08);
@@ -2287,17 +2292,14 @@ a.btn {
 .plg .plg-tambah:active { transform: scale(.92); }
 
 /* ----- Keranjang, rincian, riwayat, struk ----- */
-.plg :not(.plg-kelompok) > .plg-daftar,
-.plg .plg-total,
-.plg .struk { border-radius: 18px; box-shadow: var(--bayang); }
-.plg .plg-atur { background: #fff; border-color: var(--daun-muda); }
-.plg .plg-ubah,
-.plg .plg-angka { height: 44px; }
-.plg .plg-ubah { width: 44px; }
-.plg .plg-hapus { min-height: 44px; padding: 0 8px; }
-.plg .input,
-.plg .plg-catatan { font-size: 16px; }
-.plg .plg-total { border-left: 5px solid var(--hutan); }
+.plg :not(.plg-kelompok) > .plg-daftar, .plg .plg-total, .plg .struk { border-radius: 18px; box-shadow: 0 8px 20px rgba(16, 50, 23, .22); } /* <-- ubah bayangan */
+.plg .plg-atur { background: #F4F7F3; border-color: var(--daun-muda); } /* <-- ubah background */
+.plg .plg-ubah, .plg .plg-angka { height: 30px; background: transparent; } /* <-- ubah height & tambah background */
+.plg .plg-ubah { width: 38px; } /* <-- ubah width */
+.plg .plg-angka { width: 10px; } /* <-- tambahkan ini */
+.plg .plg-hapus { min-height: 34px; padding: 6px 14px; background: var(--merah-muda); border-radius: 999px; font-size: 13px; } /* <-- ubah jadi pil */
+.plg .input, .plg .plg-catatan { font-size: 14px; background: #F7F9F6; border-radius: 12px; border-color: var(--daun-muda); } /* <-- ubah ukuran & warna */
+.plg .plg-total { background: var(--daun-muda); border: none; border-left: 5px solid var(--hutan); color: var(--hutan); } /* <-- tambah latar & warna teks */
 
 /* ----- Pilihan suhu (Ice / Hot) gaya radio button ----- */
 .plg .plg-pilih-suhu {
@@ -2353,12 +2355,16 @@ a.btn {
 }
 
 /* ----- Tombol ----- */
-.plg .btn { min-height: 50px; border-radius: 16px; }
-.plg .btn-utama { background: var(--gradasi); }
+.plg .btn { min-height: 50px; border-radius: 16px; transition: transform .15s ease, box-shadow .15s ease; }
+.plg .btn:active { transform: scale(.97); }
+.plg .btn-utama { background: var(--gradasi); border-radius: 999px; box-shadow: 0 8px 20px rgba(16, 50, 23, .32); }
 .plg .btn-lembut { background: #fff; border: 1.5px solid var(--daun-muda); }
+.plg .plg-aksi-sekunder { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 6px 0 10px; } /* <-- tambahkan ini */
+.plg .plg-aksi-sekunder .plg-tautan { margin: 0; } /* <-- tambahkan ini */
+.plg #formKeranjang .btn-lembut.plg-lebar { width: auto; min-height: 40px; padding: 8px 22px; margin: 0; display: flex; font-size: 13px; border-radius: 999px; background: rgba(252, 249, 245, .16); color: var(--susu); border: 1.5px solid rgba(252, 249, 245, .45); } /* <-- ubah margin jadi 0 */
 .plg .plg-wadah .btn + .btn { margin-top: 10px; }
 .plg .btn-kecil { min-height: 40px; border-radius: 12px; }
-.plg .plg-tautan { min-height: 44px; margin-right: 18px; }
+.plg .plg-tautan { display: flex; justify-content: center; width: fit-content; min-height: 44px; margin: 12px auto 0; color: var(--susu); }
 
 /* ----- Bar keranjang dan pesan singkat ----- */
 .plg .plg-bar {
@@ -2378,6 +2384,7 @@ a.btn {
 }
 .plg .modal .plg-total { margin: 12px 0; }
 .plg .modal .tombol .btn { flex: 1; margin: 0; }
+
 /* ===== DAFTAR TRANSAKSI: rincian pesanan ===== */
 .tabel-transaksi td {
   vertical-align: top;
@@ -2417,15 +2424,17 @@ a.btn {
 .batas-kode.lewat {
   color: #b3261e;
 }
+
 /* ===== PELANGGAN: nama pemesan di keranjang ===== */
-.plg-nama {
-  margin: 14px 0;
-}
+.plg-nama { margin: 14px 0; }
+.plg .plg-nama { background: #fff; padding: 16px; border-radius: 18px; box-shadow: 0 8px 20px rgba(16, 50, 23, .22); } /* <-- tambahkan ini */
+.plg .plg-nama label { color: var(--hutan); font-weight: 700; } /* <-- tambahkan ini */
 .plg-bantuan-nama {
   display: block;
   margin-top: 4px;
   color: #6b6b6b;
 }
+
 .plg-error-nama {
   display: block;
   margin-top: 4px;

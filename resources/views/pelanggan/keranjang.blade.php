@@ -83,17 +83,20 @@
             <input type="text" name="nama_pelanggan" id="inputNama" maxlength="50" autocomplete="name"
               class="input {{ $errors->has('nama_pelanggan') ? 'salah' : '' }}"
               value="{{ old('nama_pelanggan', $namaPemesan) }}" placeholder="contoh: Budi">
-              <small class="plg-error-nama" id="errorNama" hidden>Tulis nama pemesan dulu.</small>
+            <small class="plg-error-nama" id="errorNama" hidden>Tulis nama pemesan dulu.</small>
           </div>
 
-          <button type="submit" class="btn btn-lembut plg-lebar">Simpan catatan</button>
+          <!-- <-- diubah di sini: wadah kiri-kanan untuk Tambah menu lain & Simpan catatan -->
+          <div class="plg-aksi-sekunder">
+            <a href="{{ route('pelanggan.menu', session('meja.kode')) }}" class="plg-tautan"><i class="bi bi-arrow-left"></i>Tambah menu lain</a>
+            <button type="submit" class="btn btn-lembut plg-lebar">Simpan catatan</button>
+          </div>
+
           <!-- Tombol ini belum mengirim pesanan, hanya membuka pop up konfirmasi -->
           <button type="button" class="btn btn-utama" id="btnPesan">
             <i class="bi bi-send"></i>Pesan sekarang
           </button>
         </form>
-
-        <a href="{{ route('pelanggan.menu', session('meja.kode')) }}" class="plg-tautan"><i class="bi bi-arrow-left"></i>Tambah menu lain</a>
 
         @php
           // Menu yang habis tidak bisa dipesan
