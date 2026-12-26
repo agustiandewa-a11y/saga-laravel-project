@@ -250,7 +250,7 @@
   <div class="overlay" id="popupHapus" role="dialog" aria-modal="true" aria-labelledby="judulHapus">
     <div class="modal">
       <h3 id="judulHapus">Hapus menu?</h3>
-      <p><b id="namaHapus"></b> akan dihapus dari daftar.</p>
+      <p><b id="namaHapus"></b> akan dihapus dari daftar menu dan halaman pelanggan. Riwayat transaksi dan laporan yang memuat menu ini tetap tersimpan.</p>
       <div class="tombol">
         <button type="button" class="btn btn-lembut tutup-popup">Batal</button>
         <form method="POST" id="formHapus" action="">

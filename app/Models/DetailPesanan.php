@@ -14,11 +14,10 @@ class DetailPesanan extends Model
     protected $primaryKey = 'id_detail';
 
     // Kolom yang boleh diisi
-    // harga_dasar dan harga_jual DISALIN dari menu saat pesanan dibuat,
-    // supaya laporan lama tidak berubah kalau owner mengganti harga menu
     protected $fillable = [
         'id_pesanan',
         'id_menu',
+        'nama_menu',
         'jumlah',
         'harga_dasar',
         'harga_jual',
@@ -32,6 +31,7 @@ class DetailPesanan extends Model
     }
 
     // Relasi: baris detail ini berisi SATU menu
+    // (bisa kosong kalau menunya sudah dihapus owner; untuk tampilan pakai kolom nama_menu)
     public function menu(): BelongsTo
     {
         return $this->belongsTo(Menu::class, 'id_menu', 'id_menu');

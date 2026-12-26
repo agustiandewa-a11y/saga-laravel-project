@@ -17,7 +17,7 @@ class PembayaranController extends Controller
     {
         // Ambil pesanan yang masih menunggu pembayaran atau sedang diproses, beserta meja dan menunya
         // Urutan FIFO: pesanan yang masuk lebih dulu tampil di atas
-        $daftarPesanan = Pesanan::with(['meja', 'detail.menu'])
+        $daftarPesanan = Pesanan::with(['meja', 'detail'])
             ->whereIn('status', ['menunggu pembayaran', 'diproses'])
             ->orderBy('id_pesanan')
             ->get();
@@ -39,7 +39,7 @@ class PembayaranController extends Controller
                 ->with('gagal', "Pesanan #{$pesanan->id_pesanan} sudah dibayar.");
         }
 
-        $pesanan->load(['meja', 'detail.menu']);
+        $pesanan->load(['meja', 'detail']);
 
         return view('karyawan.bayar', ['pesanan' => $pesanan]);
     }
@@ -119,7 +119,7 @@ class PembayaranController extends Controller
     // ===== Cetak struk kasir dan struk waiter (dua lembar sekaligus) =====
     public function cetakStruk(Pesanan $pesanan)
     {
-        $pesanan->load(['meja', 'detail.menu', 'pembayaran.kasir']);
+        $pesanan->load(['meja', 'detail', 'pembayaran.kasir']);
 
         // Struk hanya untuk pesanan yang sudah dibayar
         if (! $pesanan->pembayaran) {

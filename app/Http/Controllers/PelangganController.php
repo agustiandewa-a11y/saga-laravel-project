@@ -152,6 +152,7 @@ class PelangganController extends Controller
 
                 $barisDetail[] = [
                     'id_menu'     => $menu->id_menu,
+                    'nama_menu'   => $menu->nama_menu,     // disalin dari menu saat ini
                     'jumlah'      => $jumlah,
                     'harga_dasar' => $menu->harga_dasar,   // disalin dari menu saat ini
                     'harga_jual'  => $menu->harga_jual,    // disalin dari menu saat ini
@@ -187,7 +188,7 @@ class PelangganController extends Controller
     {
         $this->wajibPemilikPesanan($pesanan);
 
-        $pesanan->load(['meja', 'detail.menu', 'pembayaran']);
+        $pesanan->load(['meja', 'detail', 'pembayaran']);
 
         // Nomor tahapan di bagian atas halaman (lihat layouts/pelanggan.blade.php)
         $langkah = match ($pesanan->status) {
@@ -207,7 +208,7 @@ class PelangganController extends Controller
     {
         $this->wajibPemilikPesanan($pesanan);
 
-        $pesanan->load(['meja', 'detail.menu', 'pembayaran.kasir']);
+        $pesanan->load(['meja', 'detail', 'pembayaran.kasir']);
 
         // Struk baru ada setelah kasir mencatat pembayaran
         if (! $pesanan->pembayaran) {
@@ -272,7 +273,8 @@ class PelangganController extends Controller
             session(['nama_pemesan' => trim((string) $request->input('nama_pelanggan'))]);
         }
 
-        $keranjang = session('keranjang', []);
+        // Menu yang sudah dihapus owner dikeluarkan dari keranjang
+        $keranjang = $this->buangMenuTerhapus(session('keranjang', []));
 
         // Hanya menu yang memang ada di keranjang yang diproses
         foreach ($keranjang as $idMenu => $isi) {
@@ -295,7 +297,10 @@ class PelangganController extends Controller
     // Isi keranjang lengkap dengan nama dan harga terbaru dari database
     private function ringkasan(): array
     {
-        $keranjang = session('keranjang', []);
+        // Menu yang sudah dihapus owner dikeluarkan dari keranjang
+        $keranjang = $this->buangMenuTerhapus(session('keranjang', []));
+        session(['keranjang' => $keranjang]);
+
         $daftarMenu = Menu::with('kategori')
             ->whereIn('id_menu', array_keys($keranjang))
             ->get()
@@ -308,7 +313,7 @@ class PelangganController extends Controller
         foreach ($keranjang as $idMenu => $isi) {
             $menu = $daftarMenu->get($idMenu);
             if (! $menu) {
-                continue;     // menu sudah dihapus owner, dilewati
+                continue;
             }
 
             // Menu habis ATAU kategorinya disembunyikan = tidak dihitung ke total
@@ -330,6 +335,19 @@ class PelangganController extends Controller
         }
 
         return ['item' => $item, 'totalPorsi' => $totalPorsi, 'totalHarga' => $totalHarga];
+    }
+
+    // Keluarkan dari keranjang menu yang sudah dihapus owner
+    // (misalnya menu sudah masuk keranjang pelanggan, lalu owner menghapusnya)
+    private function buangMenuTerhapus(array $keranjang): array
+    {
+        if ($keranjang === []) {
+            return $keranjang;
+        }
+
+        $masihAda = Menu::whereIn('id_menu', array_keys($keranjang))->pluck('id_menu')->all();
+
+        return array_intersect_key($keranjang, array_flip($masihAda));
     }
 
     // Pelanggan harus membuka halaman lewat QR meja dulu

@@ -65,7 +65,7 @@
     <div class="garis"></div>
 
     @foreach ($pesanan->detail as $detail)
-      <div>{{ $detail->menu->nama_menu ?? 'Menu sudah dihapus' }}</div>
+      <div>{{ $detail->nama_menu }}</div>
       <div class="baris">
         <span>{{ $detail->jumlah }} x {{ $rp($detail->harga_jual) }}</span>
         <span>{{ $rp($detail->jumlah * $detail->harga_jual) }}</span>
@@ -102,7 +102,7 @@
     <div class="garis"></div>
 
     @foreach ($pesanan->detail as $detail)
-      <div class="item-waiter">{{ $detail->jumlah }}x {{ $detail->menu->nama_menu ?? 'Menu sudah dihapus' }}</div>
+      <div class="item-waiter">{{ $detail->jumlah }}x {{ $detail->nama_menu }}</div>
       @if ($detail->catatan)
         <div class="catatan">* {{ $detail->catatan }}</div>
       @endif

@@ -21,11 +21,11 @@ class LaporanController extends Controller
         $akhir   = $mulai->copy()->endOfMonth();
 
         // getPenjualanByPeriode: rincian per menu dari pesanan yang SUDAH DIBAYAR pada bulan itu.
-        // Harga diambil dari detail_pesanan (harga saat dipesan), bukan harga menu sekarang.
+        // Nama dan harga diambil dari detail_pesanan (tersalin saat dipesan), bukan dari tabel menu,
+        // jadi menu yang sudah dihapus owner tetap muncul di laporan bulan itu.
         $rincianMenu = $this->penjualanDibayar($mulai, $akhir)
-            ->join('menu as m', 'm.id_menu', '=', 'd.id_menu')
-            ->groupBy('d.id_menu', 'm.nama_menu')
-            ->selectRaw('m.nama_menu, SUM(d.jumlah) as terjual, SUM(d.harga_jual * d.jumlah) as penjualan, SUM(d.harga_dasar * d.jumlah) as modal')
+            ->groupBy('d.nama_menu')
+            ->selectRaw('d.nama_menu, SUM(d.jumlah) as terjual, SUM(d.harga_jual * d.jumlah) as penjualan, SUM(d.harga_dasar * d.jumlah) as modal')
             ->get()
             ->map(function ($baris) {
                 $baris->laba = $baris->penjualan - $baris->modal;

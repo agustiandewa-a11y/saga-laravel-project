@@ -34,7 +34,7 @@ class RiwayatTransaksiController extends Controller
 
         // Daftar transaksi beserta meja, rincian menu, dan kasirnya (terbaru di atas)
         $daftarTransaksi = (clone $dasar)
-            ->with(['pesanan.meja', 'pesanan.detail.menu', 'kasir'])
+            ->with(['pesanan.meja', 'pesanan.detail', 'kasir'])
             ->orderByDesc('pembayaran.waktu_bayar')
             ->paginate(self::PER_HALAMAN);
 

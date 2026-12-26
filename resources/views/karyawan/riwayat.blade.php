@@ -66,7 +66,7 @@
                   <ul class="rincian-pesanan">
                     @foreach ($bayar->pesanan->detail as $item)
                       <li>
-                        <span class="rincian-nama">{{ $item->jumlah }}x {{ $item->menu->nama_menu ?? 'Menu sudah dihapus' }}</span>
+                        <span class="rincian-nama">{{ $item->jumlah }}x {{ $item->nama_menu }}</span>
                         <span class="rincian-harga">Rp{{ number_format($item->jumlah * $item->harga_jual, 0, ',', '.') }}</span>
                       </li>
                     @endforeach

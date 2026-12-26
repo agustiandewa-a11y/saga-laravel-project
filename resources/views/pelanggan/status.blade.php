@@ -38,7 +38,7 @@
           @foreach ($pesanan->detail as $detail)
             <li>
               <div>
-                <b>{{ $detail->jumlah }}x {{ $detail->menu->nama_menu }}</b>
+                <b>{{ $detail->jumlah }}x {{ $detail->nama_menu }}</b>
                 @if ($detail->catatan)
                   <small>Catatan: {{ $detail->catatan }}</small>
                 @endif

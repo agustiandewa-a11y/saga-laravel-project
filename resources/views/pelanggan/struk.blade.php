@@ -25,7 +25,7 @@
           @foreach ($pesanan->detail as $detail)
             <tr>
               <td>
-                {{ $detail->jumlah }}x {{ $detail->menu->nama_menu }}
+                {{ $detail->jumlah }}x {{ $detail->nama_menu }}
                 @if ($detail->catatan)
                   <small>{{ $detail->catatan }}</small>
                 @endif

@@ -27,7 +27,7 @@
               @foreach ($pesanan->detail as $detail)
                 <tr>
                   <td>
-                    <b>{{ $detail->menu->nama_menu }}</b>
+                    <b>{{ $detail->nama_menu }}</b>
                     @if ($detail->catatan)
                       <small class="item-catatan">Catatan: {{ $detail->catatan }}</small>
                     @endif

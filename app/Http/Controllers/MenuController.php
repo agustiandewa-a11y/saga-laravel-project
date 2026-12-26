@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Kategori;
 use App\Models\Menu;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class MenuController extends Controller
@@ -84,21 +83,16 @@ class MenuController extends Controller
     }
 
     // ===== DELETE: hapus menu =====
+    // Menu benar-benar dihapus dari tabel menu.
+    // Pesanan lama tetap aman: nama dan harga menu sudah tersalin di detail_pesanan,
+    // dan id_menu di pesanan lama otomatis dikosongkan oleh database (nullOnDelete).
     public function destroy(Menu $menu)
     {
-        // Menu yang sudah pernah dipesan tidak boleh dihapus,
-        // karena datanya dipakai di riwayat pesanan dan laporan keuangan
-        $pernahDipesan = DB::table('detail_pesanan')
-            ->where('id_menu', $menu->id_menu)
-            ->exists();
-
-        if ($pernahDipesan) {
-            return back()->with('gagal', "Menu {$menu->nama_menu} sudah pernah dipesan, jadi tidak bisa dihapus. Ubah statusnya menjadi Habis saja.");
-        }
+        $nama = $menu->nama_menu;
 
         $menu->delete();
 
-        return back()->with('sukses', 'Menu berhasil dihapus.');
+        return back()->with('sukses', "Menu {$nama} berhasil dihapus. Riwayat transaksi dan laporan yang memuat menu ini tetap tersimpan.");
     }
 
     // Aturan pengecekan isi formulir (dipakai saat tambah dan edit)
