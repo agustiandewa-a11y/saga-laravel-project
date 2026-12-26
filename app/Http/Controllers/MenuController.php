@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Kategori;
 use App\Models\Menu;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class MenuController extends Controller
@@ -61,7 +63,15 @@ class MenuController extends Controller
     {
         $data = $this->validasi($request);
 
-        Menu::create($data);
+        // Foto tidak disimpan di database, yang disimpan hanya lokasi filenya
+        $isian = Arr::except($data, ['foto', 'hapus_foto']);
+
+        // Kalau owner memilih foto, simpan ke storage/app/public/menu dengan nama acak
+        if ($request->hasFile('foto')) {
+            $isian['foto'] = $request->file('foto')->store('menu', 'public');
+        }
+
+        Menu::create($isian);
 
         // Pindah ke halaman terakhir supaya menu baru langsung terlihat
         $halamanTerakhir = (int) ceil(Menu::count() / self::PER_HALAMAN);
@@ -76,7 +86,19 @@ class MenuController extends Controller
     {
         $data = $this->validasi($request, $menu->id_menu);
 
-        $menu->update($data);
+        $isian = Arr::except($data, ['foto', 'hapus_foto']);
+
+        if ($request->hasFile('foto')) {
+            // Foto baru dipilih: foto lama dibuang, foto baru disimpan
+            $this->hapusFileFoto($menu);
+            $isian['foto'] = $request->file('foto')->store('menu', 'public');
+        } elseif ($request->boolean('hapus_foto')) {
+            // Owner mencentang "Hapus foto": menu kembali tanpa foto unggahan
+            $this->hapusFileFoto($menu);
+            $isian['foto'] = null;
+        }
+
+        $menu->update($isian);
 
         // back() = kembali ke halaman sebelumnya, termasuk hasil pencariannya
         return back()->with('sukses', 'Perubahan menu berhasil disimpan.');
@@ -90,6 +112,8 @@ class MenuController extends Controller
     {
         $nama = $menu->nama_menu;
 
+        // File fotonya ikut dibuang supaya tidak menumpuk di folder storage
+        $this->hapusFileFoto($menu);
         $menu->delete();
 
         return back()->with('sukses', "Menu {$nama} berhasil dihapus. Riwayat transaksi dan laporan yang memuat menu ini tetap tersimpan.");
@@ -105,6 +129,9 @@ class MenuController extends Controller
             'harga_dasar' => ['required', 'integer', 'min:0', 'max:99999999'],
             'harga_jual'  => ['required', 'integer', 'min:0', 'max:99999999'],
             'status'      => ['required', Rule::in(['tersedia', 'habis'])],
+            // Foto boleh kosong. Kalau diisi: harus gambar jpg/png/webp, maksimal 2 MB
+            'foto'        => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'hapus_foto'  => ['nullable', 'boolean'],
         ], [
             'nama_menu.required'   => 'Nama menu wajib diisi.',
             'nama_menu.max'        => 'Nama menu maksimal 100 karakter.',
@@ -121,6 +148,18 @@ class MenuController extends Controller
             'harga_jual.max'       => 'Harga jual terlalu besar.',
             'status.required'      => 'Pilih status menu.',
             'status.in'            => 'Status hanya boleh Tersedia atau Habis.',
+            'foto.image'           => 'File foto harus berupa gambar.',
+            'foto.mimes'           => 'Foto harus berformat JPG, PNG, atau WEBP.',
+            'foto.max'             => 'Ukuran foto maksimal 2 MB.',
+            'foto.uploaded'        => 'Foto gagal diunggah. Coba foto yang ukurannya lebih kecil.',
         ]);
+    }
+
+    // Membuang file foto unggahan milik menu ini (kalau ada)
+    private function hapusFileFoto(Menu $menu): void
+    {
+        if ($menu->foto) {
+            Storage::disk('public')->delete($menu->foto);
+        }
     }
 }

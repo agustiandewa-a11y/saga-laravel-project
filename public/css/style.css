@@ -2672,3 +2672,90 @@ html:has(.plg) {
   justify-content: center;
   text-align: center;
 }
+/* =========================================================
+   KELOLA MENU: FOTO MENU DAN PENANDA KATEGORI DISEMBUNYIKAN
+   ========================================================= */
+
+/* Foto kecil di tabel Daftar menu
+   contain = seluruh foto terlihat utuh (tidak dipotong), cocok untuk PNG tanpa latar belakang */
+.foto-menu-kecil {
+  width: 44px;
+  height: 44px;
+  padding: 3px;
+  border-radius: 10px;
+  object-fit: contain;
+  display: block;
+  background: var(--susu-2);
+}
+
+/* Kotak abu-abu kalau menu belum punya foto */
+.kosong-foto {
+  display: grid;
+  place-items: center;
+  color: var(--abu);
+  font-size: 18px;
+}
+
+/* Pratinjau foto di formulir tambah / edit menu */
+.baris-foto {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.pratinjau-foto {
+  width: 72px;
+  height: 72px;
+  padding: 4px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  object-fit: contain;
+  background: var(--susu-2);
+  border: 1px solid var(--garis);
+}
+
+.pratinjau-foto[hidden] {
+  display: none;
+}
+
+.isian-foto {
+  flex: 1;
+  min-width: 0;
+}
+
+.isian-foto .input {
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+.field .cek-hapus-foto {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--merah);
+  cursor: pointer;
+}
+
+.field .cek-hapus-foto[hidden] {
+  display: none;
+}
+
+/* Label kecil di kolom kategori: menu tidak tampil ke pelanggan */
+.label-kecil {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #eceff1;
+  color: #607d8b;
+}
+
+/* Pop up formulir menu bisa digulir kalau layar laptop pendek */
+#popupForm .modal {
+  max-height: 92vh;
+  overflow-y: auto;
+}

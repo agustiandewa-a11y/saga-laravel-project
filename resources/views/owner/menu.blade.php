@@ -37,6 +37,7 @@
             <thead>
               <tr>
                 <th>No</th>
+                <th>Foto</th>
                 <th>Nama menu</th>
                 <th>Kategori</th>
                 <th>Harga dasar</th>
@@ -48,9 +49,24 @@
             <tbody>
               @forelse ($daftarMenu as $menu)
                 <tr>
+                  @php $urlFoto = $menu->urlFoto(); @endphp
                   <td>{{ $daftarMenu->firstItem() + $loop->index }}</td>
+                  <td>
+                    <!-- Foto kecil: foto unggahan owner, atau foto bawaan kalau ada -->
+                    @if ($urlFoto)
+                      <img src="{{ $urlFoto }}" alt="Foto {{ $menu->nama_menu }}" class="foto-menu-kecil" loading="lazy">
+                    @else
+                      <span class="foto-menu-kecil kosong-foto" title="Belum ada foto"><i class="bi bi-image"></i></span>
+                    @endif
+                  </td>
                   <td><b>{{ $menu->nama_menu }}</b></td>
-                  <td>{{ $menu->kategori->nama_kategori }}</td>
+                  <td>
+                    {{ $menu->kategori->nama_kategori }}
+                    <!-- Penanda: menu ini tidak tampil ke pelanggan karena kategorinya disembunyikan -->
+                    @if ($menu->kategori->status === 'disembunyikan')
+                      <span class="label-kecil">Kategori disembunyikan</span>
+                    @endif
+                  </td>
                   <td>Rp{{ number_format($menu->harga_dasar, 0, ',', '.') }}</td>
                   <td>Rp{{ number_format($menu->harga_jual, 0, ',', '.') }}</td>
                   <td><span class="status {{ $menu->status === 'tersedia' ? 'ada' : 'habis' }}">{{ ucfirst($menu->status) }}</span></td>
@@ -62,7 +78,9 @@
                       data-kategori="{{ $menu->id_kategori }}"
                       data-dasar="{{ (int) $menu->harga_dasar }}"
                       data-jual="{{ (int) $menu->harga_jual }}"
-                      data-status="{{ $menu->status }}"><i class="bi bi-pencil"></i>Edit</button>
+                      data-status="{{ $menu->status }}"
+                      data-foto="{{ $urlFoto }}"
+                      data-unggahan="{{ $menu->foto ? '1' : '0' }}"><i class="bi bi-pencil"></i>Edit</button>
                     <button type="button" class="btn-kecil hapus btn-hapus"
                       data-url="{{ route('owner.menu.destroy', $menu) }}"
                       data-nama="{{ $menu->nama_menu }}"><i class="bi bi-trash"></i>Hapus</button>
@@ -70,7 +88,7 @@
                 </tr>
               @empty
                 <tr>
-                  <td colspan="7" class="kosong">Belum ada menu. Klik "Tambah menu" untuk mulai mengisi.</td>
+                  <td colspan="8" class="kosong">Belum ada menu. Klik "Tambah menu" untuk mulai mengisi.</td>
                 </tr>
               @endforelse
             </tbody>
@@ -141,7 +159,8 @@
         </div>
       @endif
 
-      <form method="POST" id="formMenu"
+      <!-- enctype multipart/form-data wajib supaya file foto ikut terkirim -->
+      <form method="POST" id="formMenu" enctype="multipart/form-data"
         action="{{ $sedangEdit ? route('owner.menu.update', old('id_edit')) : route('owner.menu.store') }}">
         @csrf
         <input type="hidden" name="_method" id="inputMethod" value="{{ $sedangEdit ? 'PUT' : 'POST' }}">
@@ -151,6 +170,23 @@
           <label for="inputNama">Nama menu</label>
           <input type="text" name="nama_menu" id="inputNama" class="input" maxlength="100" required
             value="{{ old('nama_menu') }}" placeholder="contoh: Kopi Saga">
+        </div>
+
+        <!-- Foto menu (boleh kosong). Pratinjau langsung muncul setelah file dipilih -->
+        <div class="field">
+          <label for="inputFoto">Foto menu</label>
+          <div class="baris-foto">
+            <img id="pratinjauFoto" class="pratinjau-foto" alt="Pratinjau foto menu" hidden>
+            <span id="pratinjauKosong" class="pratinjau-foto kosong-foto"><i class="bi bi-image"></i></span>
+            <div class="isian-foto">
+              <input type="file" name="foto" id="inputFoto" class="input" accept="image/jpeg,image/png,image/webp">
+              <p class="bantuan">JPG, PNG, atau WEBP, maksimal 2 MB. Kosongkan kalau tidak ingin mengganti foto.</p>
+              <!-- Hanya muncul saat edit menu yang sudah punya foto unggahan -->
+              <label class="cek-hapus-foto" id="labelHapusFoto" hidden>
+                <input type="checkbox" name="hapus_foto" value="1" id="inputHapusFoto"> Hapus foto ini
+              </label>
+            </div>
+          </div>
         </div>
 
         <div class="field">
@@ -272,6 +308,52 @@
     const formKategori  = document.getElementById("formKategori");
     const inputKategori = document.getElementById("inputKategori");
 
+    // ================= FOTO MENU =================
+
+    const inputFoto       = document.getElementById("inputFoto");
+    const pratinjauFoto   = document.getElementById("pratinjauFoto");
+    const pratinjauKosong = document.getElementById("pratinjauKosong");
+    const labelHapusFoto  = document.getElementById("labelHapusFoto");
+    const inputHapusFoto  = document.getElementById("inputHapusFoto");
+    let fotoAwal = "";   // foto menu sebelum diganti (dipakai saat edit)
+
+    // Tampilkan foto di kotak pratinjau, atau kotak kosong kalau tidak ada foto
+    function tampilkanPratinjau(alamat) {
+      pratinjauFoto.hidden   = !alamat;
+      pratinjauKosong.hidden = !!alamat;
+      if (alamat) pratinjauFoto.src = alamat;
+    }
+
+    // Siapkan bagian foto setiap kali formulir dibuka
+    function aturFoto(alamat, punyaUnggahan) {
+      inputFoto.value       = "";
+      inputHapusFoto.checked = false;
+      labelHapusFoto.hidden = !punyaUnggahan;
+      fotoAwal = alamat;
+      tampilkanPratinjau(alamat);
+    }
+
+    // File dipilih: pratinjau langsung diganti (belum tersimpan sebelum klik Simpan)
+    inputFoto.addEventListener("change", function () {
+      const file = inputFoto.files[0];
+      if (file) {
+        inputHapusFoto.checked = false;
+        tampilkanPratinjau(URL.createObjectURL(file));
+      } else {
+        tampilkanPratinjau(fotoAwal);
+      }
+    });
+
+    // Centang "Hapus foto": pratinjau dikosongkan
+    inputHapusFoto.addEventListener("change", function () {
+      if (inputHapusFoto.checked) {
+        inputFoto.value = "";
+        tampilkanPratinjau("");
+      } else {
+        tampilkanPratinjau(fotoAwal);
+      }
+    });
+
     // Hapus pesan error lama setiap kali pop up dibuka lagi
     function hapusPesanLama() {
       document.querySelectorAll(".pesan-lama").forEach(function (p) { p.remove(); });
@@ -292,6 +374,7 @@
         formMenu.harga_jual.value  = "";
         inputKategori.selectedIndex = 0;
         formMenu.status.value      = "tersedia";
+        aturFoto("", false);
         tutupKategoriCepat();
         document.getElementById("judulForm").textContent = "Tambah menu";
         hapusPesanLama();
@@ -311,6 +394,7 @@
         formMenu.harga_dasar.value = d.dasar;
         formMenu.harga_jual.value  = d.jual;
         formMenu.status.value      = d.status;
+        aturFoto(d.foto, d.unggahan === "1");
         tutupKategoriCepat();
         document.getElementById("judulForm").textContent = "Edit menu";
         hapusPesanLama();

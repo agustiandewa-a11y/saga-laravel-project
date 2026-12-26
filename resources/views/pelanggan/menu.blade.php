@@ -28,9 +28,12 @@
           <ul class="plg-daftar">
             @foreach ($menuKategori as $menu)
               <li id="menu-{{ $menu->id_menu }}" class="{{ $menu->status === 'habis' ? 'habis' : '' }}">
+                <!-- Foto: unggahan owner, atau foto bawaan di folder Aset kalau ada -->
+                @php $urlFoto = $menu->urlFoto(); @endphp
                 <div class="plg-foto">
-                  <img src="{{ asset('Aset/' . str_replace('/', '-', $menu->nama_menu) . '.png') }}"
-                    alt="{{ $menu->nama_menu }}" loading="lazy" onerror="this.remove()">
+                  @if ($urlFoto)
+                    <img src="{{ $urlFoto }}" alt="{{ $menu->nama_menu }}" loading="lazy" onerror="this.remove()">
+                  @endif
                 </div>
                 <div class="plg-info">
                   <b>{{ $menu->nama_menu }}</b>
@@ -94,7 +97,6 @@
       const teksTombol    = btnLihat.querySelector("span");
       const ikonTombol    = btnLihat.querySelector("i");
 
-            
       function tinggiSatuBaris() {
         if (!tombolPertama) return 0;
         const atasDaftar = daftarKategori.getBoundingClientRect().top;
