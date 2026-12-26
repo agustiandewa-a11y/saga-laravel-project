@@ -141,7 +141,11 @@
             <tbody>
               <tr><td>Tunai</td><td>{{ $rekap['jmlTunai'] }}</td><td>{{ $rp($rekap['tunai']) }}</td></tr>
               <tr><td>QRIS (via Mojoo)</td><td>{{ $rekap['jmlQris'] }}</td><td>{{ $rp($rekap['qris']) }}</td></tr>
-            <section class="panel jarak-atas bagian-cetak">
+            </tbody>
+          </table>
+        </section>
+
+        <section class="panel jarak-atas bagian-cetak">
           <div class="judul-panel"><h3>Menu paling banyak dipesan</h3></div>
           <table class="tabel">
             <thead>

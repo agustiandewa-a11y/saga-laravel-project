@@ -38,23 +38,26 @@
                 <div class="plg-info">
                   <b>{{ $menu->nama_menu }}</b>
                   <span class="plg-harga">Rp{{ number_format($menu->harga_jual, 0, ',', '.') }}</span>
-                  @if (str_contains($menu->nama_menu, 'Ice/Hot'))
-                  @endif
                 </div>
 
                 @if ($menu->status === 'habis')
                   <span class="status habis">Habis</span>
                 @else
-                  <!-- Tombol tambah: setiap klik menambah 1 porsi ke keranjang -->
-                  <form method="POST" action="{{ route('pelanggan.tambah', $menu) }}">
-                    @csrf
-                    <button type="submit" class="plg-tambah" aria-label="Tambah {{ $menu->nama_menu }}">
-                      @if (isset($keranjang[$menu->id_menu]))
-                        <span class="plg-jumlah">{{ $keranjang[$menu->id_menu]['jumlah'] }}</span>
-                      @endif
-                      <i class="bi bi-plus-lg"></i>
-                    </button>
-                  </form>
+                  <!-- Tombol tambah: membuka pop up pilihan (suhu, kemanisan, es batu, tambahan) -->
+                  <button type="button" class="plg-tambah btn-pilihan" aria-label="Pilih {{ $menu->nama_menu }}"
+                    data-menu="{{ json_encode([
+                      'url'      => route('pelanggan.tambah', $menu),
+                      'nama'     => $menu->nama_menu,
+                      'harga'    => (float) $menu->harga_jual,
+                      'foto'     => $urlFoto,
+                      'kelompok' => $menu->kelompokPilihan(),
+                      'tambahan' => $menu->bolehTambahan(),
+                    ]) }}">
+                    @if (($jumlahPerMenu[$menu->id_menu] ?? 0) > 0)
+                      <span class="plg-jumlah">{{ $jumlahPerMenu[$menu->id_menu] }}</span>
+                    @endif
+                    <i class="bi bi-plus-lg"></i>
+                  </button>
                 @endif
               </li>
             @endforeach
@@ -66,9 +69,11 @@
 @endsection
 
 @section('bawah')
+  @include('pelanggan.partials.popup-pilihan')
+
   <!-- Pesan singkat setelah menambah menu -->
-  @if (session('sukses') || session('gagal'))
-    <div class="plg-pesan {{ session('gagal') ? 'gagal' : '' }}" id="pesanSingkat">{{ session('sukses') ?? session('gagal') }}</div>
+  @if (session('sukses') || session('gagal') || $errors->any())
+    <div class="plg-pesan {{ session('sukses') ? '' : 'gagal' }}" id="pesanSingkat">{{ session('sukses') ?? session('gagal') ?? $errors->first() }}</div>
   @endif
 
   <!-- Bar keranjang di bawah layar, muncul kalau keranjang sudah berisi -->

@@ -18,6 +18,7 @@ class Pesanan extends Model
     // Kolom yang boleh diisi
     protected $fillable = [
         'id_meja',
+        'nomor_meja',
         'nama_pelanggan',
         'waktu_pesan',
         'total',
@@ -29,10 +30,15 @@ class Pesanan extends Model
         'waktu_pesan' => 'datetime',
     ];
 
-    // Relasi: satu pesanan milik SATU meja
+    // Relasi: satu pesanan milik SATU meja.
+    // Kalau mejanya sudah dihapus owner, nomor meja diambil dari salinan di pesanan (nomor_meja),
+    // jadi struk, transaksi, dan riwayat tetap menampilkan nomor mejanya.
     public function meja(): BelongsTo
     {
-        return $this->belongsTo(Meja::class, 'id_meja', 'id_meja');
+        return $this->belongsTo(Meja::class, 'id_meja', 'id_meja')
+            ->withDefault(function (Meja $meja, Pesanan $pesanan) {
+                $meja->nomor_meja = $pesanan->nomor_meja ?? '-';
+            });
     }
 
     // Relasi: satu pesanan punya BANYAK baris detail (menu yang dipesan)

@@ -5,14 +5,14 @@
 @section('isi')
       <div class="plg-sapa">
         <h1>Keranjang</h1>
-        <p>Cek pesananmu, pilih varian suhu, dan tambahkan catatan bila perlu.</p>
+        <p>Cek lagi pesananmu sebelum dikirim. Tekan Edit untuk mengubah pilihan atau catatan.</p>
       </div>
 
       @if (session('sukses'))
         <div class="notif tampil" id="notif">{{ session('sukses') }}</div>
       @endif
-      @if ($errors->any())
-        <div class="pesan-error tampil"><i class="bi bi-exclamation-circle"></i><span>{{ $errors->first() }}</span></div>
+      @if ($errors->any() || session('gagal'))
+        <div class="pesan-error tampil"><i class="bi bi-exclamation-circle"></i><span>{{ $errors->first() ?: session('gagal') }}</span></div>
       @endif
 
       @if (count($ringkasan['item']) === 0)
@@ -30,12 +30,19 @@
                 <div class="plg-baris-atas">
                   <div>
                     <b>{{ $menu->nama_menu }}</b>
-                    <small>Rp{{ number_format($menu->harga_jual, 0, ',', '.') }} per porsi</small>
+                    <!-- Pilihan dari pop up, contoh: Ice, Less Sweet, Normal Ice, + Extra Shot -->
+                    @if ($item['rincian'] !== '')
+                      <small>{{ $item['rincian'] }}</small>
+                    @endif
+                    @if ($item['catatan'] !== '')
+                      <small>Catatan: {{ $item['catatan'] }}</small>
+                    @endif
+                    <small>Rp{{ number_format($item['hargaPorsi'], 0, ',', '.') }} per porsi</small>
                   </div>
                   @if ($item['tersedia'])
                     <span class="plg-harga">Rp{{ number_format($item['subtotal'], 0, ',', '.') }}</span>
                   @else
-                    <span class="status habis">Habis</span>
+                    <span class="status habis">{{ $item['menuTersedia'] ? 'Tambahan habis' : 'Habis' }}</span>
                   @endif
                 </div>
 
@@ -45,29 +52,33 @@
                     <button type="button" class="plg-ubah" data-arah="-1" aria-label="Kurangi">
                       <i class="bi bi-dash-lg"></i>
                     </button>
-                    <input type="number" name="jumlah[{{ $menu->id_menu }}]" value="{{ $item['jumlah'] }}"
+                    <input type="number" name="jumlah[{{ $item['kode'] }}]" value="{{ $item['jumlah'] }}"
                       min="0" max="20" class="plg-angka" aria-label="Jumlah {{ $menu->nama_menu }}" readonly>
                     <button type="button" class="plg-ubah" data-arah="1" aria-label="Tambah">
                       <i class="bi bi-plus-lg"></i>
                     </button>
                   </div>
-                  <button type="button" class="plg-hapus">Hapus</button>
-                </div>
-
-                @if (str_contains($menu->nama_menu, 'Ice/Hot'))
-                  <div class="plg-pilih-suhu" role="group" aria-label="Pilih suhu {{ $menu->nama_menu }}">
-                    <button type="button" class="plg-suhu" data-suhu="Ice">
-                      <i class="bi bi-snow"></i> Ice
-                    </button>
-                    <button type="button" class="plg-suhu" data-suhu="Hot">
-                      <i class="bi bi-cup-hot"></i> Hot
-                    </button>
+                  <div class="keranjang-aksi">
+                    @if ($item['menuTersedia'])
+                      <!-- Edit: membuka pop up pilihan yang sama, sudah terisi pilihan sebelumnya -->
+                      <button type="button" class="keranjang-edit btn-pilihan"
+                        data-menu="{{ json_encode([
+                          'url'           => route('pelanggan.tambah', $menu),
+                          'nama'          => $menu->nama_menu,
+                          'harga'         => (float) $menu->harga_jual,
+                          'foto'          => $menu->urlFoto(),
+                          'kelompok'      => $menu->kelompokPilihan(),
+                          'tambahan'      => $menu->bolehTambahan(),
+                          'baris'         => $item['kode'],
+                          'pilihan'       => (object) $item['pilihan'],
+                          'tambahanLama'  => $item['tambahan'],
+                          'catatan'       => $item['catatan'],
+                          'jumlah'        => $item['jumlah'],
+                        ]) }}">Edit</button>
+                    @endif
+                    <button type="button" class="plg-hapus">Hapus</button>
                   </div>
-                @endif
-
-                <input type="text" name="catatan[{{ $menu->id_menu }}]" value="{{ $item['catatan'] }}" maxlength="100"
-                  class="input plg-catatan"
-                  placeholder="{{ str_contains($menu->nama_menu, 'Ice/Hot') ? 'Catatan tambahan, contoh: less sugar' : 'Catatan (opsional)' }}">
+                </div>
               </li>
             @endforeach
           </ul>
@@ -86,10 +97,8 @@
             <small class="plg-error-nama" id="errorNama" hidden>Tulis nama pemesan dulu.</small>
           </div>
 
-          <!-- <-- diubah di sini: wadah kiri-kanan untuk Tambah menu lain & Simpan catatan -->
           <div class="plg-aksi-sekunder">
             <a href="{{ route('pelanggan.menu', session('meja.kode')) }}" class="plg-tautan"><i class="bi bi-arrow-left"></i>Tambah menu lain</a>
-            <button type="submit" class="btn btn-lembut plg-lebar">Simpan catatan</button>
           </div>
 
           <!-- Tombol ini belum mengirim pesanan, hanya membuka pop up konfirmasi -->
@@ -109,7 +118,7 @@
             <h3 id="judulPesan">Kirim pesanan?</h3>
 
             @if ($adaYangHabis)
-              <div class="pesan-error tampil"><i class="bi bi-exclamation-circle"></i><span>Ada menu yang sedang habis. Hapus dulu dari keranjang, lalu pesan lagi.</span></div>
+              <div class="pesan-error tampil"><i class="bi bi-exclamation-circle"></i><span>Ada menu atau tambahan yang sedang habis. Hapus atau Edit dulu di keranjang, lalu pesan lagi.</span></div>
               <div class="tombol">
                 <button type="button" class="btn btn-lembut tutup-popup">Kembali</button>
               </div>
@@ -121,9 +130,12 @@
                   <li>
                     <div>
                       <b>{{ $item['jumlah'] }}x {{ $item['menu']->nama_menu }}</b>
-                      <small class="plg-konfirmasi-catatan" @if ($item['catatan'] === '') hidden @endif>
-                        Catatan: {{ $item['catatan'] }}
-                      </small>
+                      @if ($item['rincian'] !== '')
+                        <small>{{ $item['rincian'] }}</small>
+                      @endif
+                      @if ($item['catatan'] !== '')
+                        <small>Catatan: {{ $item['catatan'] }}</small>
+                      @endif
                     </div>
                     <span class="plg-harga">Rp{{ number_format($item['subtotal'], 0, ',', '.') }}</span>
                   </li>
@@ -147,46 +159,16 @@
       @endif
 @endsection
 
+@section('bawah')
+  @include('pelanggan.partials.popup-pilihan')
+@endsection
+
 @section('script')
   <script>
-    // ===== Pilihan tombol Ice / Hot otomatis masuk ke kotak catatan =====
-    document.querySelectorAll(".plg-keranjang li").forEach(function (barisMenu) {
-      const grupSuhu = barisMenu.querySelector(".plg-pilih-suhu");
-      const inputCatatan = barisMenu.querySelector(".plg-catatan");
-      if (!grupSuhu || !inputCatatan) return;
-
-      const tombolSuhu = grupSuhu.querySelectorAll(".plg-suhu");
-
-      function perbaruiCatatanSuhu(suhuDipilih) {
-        tombolSuhu.forEach(function (btn) {
-          btn.classList.toggle("terpilih", btn.dataset.suhu === suhuDipilih);
-        });
-
-        // Ambil teks catatan selain "Ice" atau "Hot" di awal kalimat
-        const teksLama = inputCatatan.value.trim();
-        const tambahan = teksLama.replace(/^(ice|hot)(\s*,\s*|\s+)?/i, "").trim();
-        inputCatatan.value = tambahan ? suhuDipilih + ", " + tambahan : suhuDipilih;
-      }
-
-      // Cek nilai awal saat halaman dibuka (default: Ice jika masih kosong)
-      const awal = inputCatatan.value.trim();
-      if (/^hot\b/i.test(awal)) {
-        perbaruiCatatanSuhu("Hot");
-      } else {
-        perbaruiCatatanSuhu("Ice");
-      }
-
-      tombolSuhu.forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          perbaruiCatatanSuhu(btn.dataset.suhu);
-        });
-      });
-    });
-
     const formKeranjang = document.getElementById("formKeranjang");
 
     if (formKeranjang) {
-      // Tombol - dan +: ubah jumlah lalu langsung simpan (catatan dan nama ikut tersimpan)
+      // Tombol - dan +: ubah jumlah lalu langsung simpan (nama ikut tersimpan)
       document.querySelectorAll(".plg-ubah").forEach(function (tombol) {
         tombol.addEventListener("click", function () {
           const angka = tombol.parentElement.querySelector(".plg-angka");
@@ -227,15 +209,6 @@
         errorNama.hidden = true;
         inputNama.classList.remove("salah");
         if (namaKonfirmasi) namaKonfirmasi.textContent = nama;
-
-        const semuaCatatanInput = document.querySelectorAll(".plg-keranjang .plg-catatan");
-        const semuaCatatanPopup = document.querySelectorAll("#daftarKonfirmasi .plg-konfirmasi-catatan");
-        semuaCatatanInput.forEach(function (inp, idx) {
-          if (!semuaCatatanPopup[idx]) return;
-          const isi = inp.value.trim();
-          semuaCatatanPopup[idx].textContent = isi ? "Catatan: " + isi : "";
-          semuaCatatanPopup[idx].hidden = isi === "";
-        });
 
         popupPesan.classList.add("tampil");
       });

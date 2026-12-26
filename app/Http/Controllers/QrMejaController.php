@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Meja;
+use App\Models\Pesanan;
 use Illuminate\Support\Facades\DB;
 
 class QrMejaController extends Controller
@@ -10,11 +11,12 @@ class QrMejaController extends Controller
     // Batas nomor meja (supaya kode QR tetap rapi, contoh MEJA-99)
     private const MAKS_MEJA = 99;
 
-    // ===== Halaman QR meja: owner melihat dan mencetak QR untuk setiap meja =====
+    // ===== Halaman QR meja: owner melihat, mencetak, menambah, dan menghapus meja =====
     public function index()
     {
         return view('owner.qr-meja', [
-            'daftarMeja'      => Meja::orderBy('id_meja')->get(),
+            // Diurutkan menurut nomor meja, supaya Meja 5 yang dibuat lagi tetap tampil setelah Meja 4
+            'daftarMeja'      => Meja::all()->sortBy(fn ($meja) => (int) $meja->nomor_meja),
             // Nomor meja yang akan dibuat kalau tombol "Tambah meja" diklik
             'nomorBerikutnya' => $this->nomorBerikutnya(),
         ]);
@@ -47,11 +49,48 @@ class QrMejaController extends Controller
             ->with('meja_baru', $meja->id_meja);
     }
 
-    // Nomor meja terbesar + 1 (contoh: meja 1 sampai 8 sudah ada -> 9)
+    // ===== Hapus meja (misalnya meja rusak atau cafe mengurangi jumlah meja) =====
+    public function destroy(Meja $meja)
+    {
+        $terhapus = DB::transaction(function () use ($meja) {
+            // Baris meja dikunci dulu, supaya tidak ada pesanan baru yang masuk saat meja sedang dihapus
+            Meja::whereKey($meja->id_meja)->lockForUpdate()->first();
+
+            // Masih ada pesanan yang belum dibayar atau masih dibuat: meja belum boleh dihapus
+            $masihDipakai = Pesanan::where('id_meja', $meja->id_meja)
+                ->where('status', '!=', 'selesai')
+                ->exists();
+
+            if ($masihDipakai) {
+                return false;
+            }
+
+            // Pesanan lama tidak ikut terhapus: id_meja-nya menjadi kosong, nomor_meja-nya tetap tersimpan
+            $meja->delete();
+
+            return true;
+        });
+
+        if (! $terhapus) {
+            return redirect()->route('owner.qr')
+                ->with('gagal', "Meja {$meja->nomor_meja} belum bisa dihapus karena masih ada pesanan yang belum selesai.");
+        }
+
+        return redirect()->route('owner.qr')
+            ->with('sukses', "Meja {$meja->nomor_meja} berhasil dihapus.");
+    }
+
+    // Nomor terkecil yang belum dipakai.
+    // Contoh: meja 1 sampai 8 lengkap -> 9. Kalau Meja 5 dihapus -> 5.
     private function nomorBerikutnya(): int
     {
-        $terbesar = Meja::pluck('nomor_meja')->map(fn ($nomor) => (int) $nomor)->max();
+        $terpakai = Meja::pluck('nomor_meja')->map(fn ($nomor) => (int) $nomor)->all();
 
-        return ((int) $terbesar) + 1;
+        $nomor = 1;
+        while (in_array($nomor, $terpakai, true)) {
+            $nomor++;
+        }
+
+        return $nomor;
     }
 }
