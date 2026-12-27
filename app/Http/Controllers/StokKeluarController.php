@@ -11,7 +11,7 @@ use Illuminate\Validation\ValidationException;
 
 class StokKeluarController extends Controller
 {
-            // Pilihan keterangan stok keluar (sesuai aturan: dicatat saat kemasan sudah habis, rusak, atau terbuang)
+    // Pilihan keterangan stok keluar (sesuai aturan: dicatat saat kemasan sudah habis, rusak, atau terbuang)
     public const PILIHAN_KETERANGAN = [
         'Kemasan sudah habis dipakai',
         'Bahan rusak atau basi',
@@ -53,7 +53,8 @@ class StokKeluarController extends Controller
     {
         $data = $request->validate([
             'id_stok'            => ['required', Rule::exists('stok', 'id_stok')],
-            'jumlah'             => ['required', 'numeric', 'gt:0', 'max:99999999'],
+            // Stok dihitung per kemasan, jadi hanya angka bulat (1 kotak, 2 botol)
+            'jumlah'             => ['required', 'integer', 'min:1', 'max:99999999'],
             'pilihan_keterangan' => ['required', Rule::in(self::PILIHAN_KETERANGAN)],
             // Kotak isi sendiri hanya wajib kalau memilih "Lainnya"
             'keterangan_lain'    => ['nullable', 'required_if:pilihan_keterangan,Lainnya', 'string', 'max:200'],
@@ -61,8 +62,8 @@ class StokKeluarController extends Controller
             'id_stok.required'            => 'Pilih bahan yang keluar.',
             'id_stok.exists'              => 'Bahan yang dipilih tidak ditemukan.',
             'jumlah.required'             => 'Jumlah stok keluar wajib diisi.',
-            'jumlah.numeric'              => 'Jumlah harus berupa angka.',
-            'jumlah.gt'                   => 'Jumlah stok keluar harus lebih dari 0.',
+            'jumlah.integer'              => 'Jumlah harus berupa angka bulat (tanpa koma).',
+            'jumlah.min'                  => 'Jumlah stok keluar minimal 1.',
             'jumlah.max'                  => 'Jumlah terlalu besar.',
             'pilihan_keterangan.required' => 'Pilih keterangan stok keluar.',
             'pilihan_keterangan.in'       => 'Keterangan yang dipilih tidak tersedia.',

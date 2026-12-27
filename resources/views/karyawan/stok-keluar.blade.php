@@ -49,7 +49,7 @@
 
             <div class="field">
               <label for="inputJumlah">Jumlah keluar <span id="teksSatuan"></span></label>
-              <input type="number" name="jumlah" id="inputJumlah" class="input" min="0" step="any" required
+              <input type="number" name="jumlah" id="inputJumlah" class="input" min="1" step="1" required
                 value="{{ old('jumlah') }}" placeholder="contoh: 1">
             </div>
 
