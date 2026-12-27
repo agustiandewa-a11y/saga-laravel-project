@@ -27,7 +27,8 @@ Route::get('/meja/{kode}', [PelangganController::class, 'menu'])->name('pelangga
 Route::post('/keranjang/tambah/{menu}', [PelangganController::class, 'tambah'])->name('pelanggan.tambah');
 Route::get('/keranjang', [PelangganController::class, 'keranjang'])->name('pelanggan.keranjang');
 Route::post('/keranjang', [PelangganController::class, 'perbarui'])->name('pelanggan.perbarui');
-Route::post('/pesanan', [PelangganController::class, 'pesan'])->middleware('throttle:10,1')->name('pelanggan.pesan');
+// block() = permintaan dari HP yang sama diproses bergantian, supaya tombol yang terklik dobel tidak membuat dua pesanan
+Route::post('/pesanan', [PelangganController::class, 'pesan'])->middleware('throttle:10,1')->block(10, 10)->name('pelanggan.pesan');
 Route::get('/pesanan/{pesanan}', [PelangganController::class, 'status'])->name('pelanggan.status');
 Route::get('/pesanan/{pesanan}/struk', [PelangganController::class, 'struk'])->name('pelanggan.struk');
 Route::get('/riwayat', [PelangganController::class, 'riwayat'])->name('pelanggan.riwayat');

@@ -151,7 +151,7 @@
               <div class="tombol">
                 <button type="button" class="btn btn-lembut tutup-popup">Batal</button>
                 <!-- form="formKeranjang": tombol di luar formulir tetap mengirim formulir keranjang, tapi ke route pesan -->
-                <button type="submit" class="btn btn-utama" form="formKeranjang" formaction="{{ route('pelanggan.pesan') }}">Ya, kirim pesanan</button>
+                <button type="submit" class="btn btn-utama" id="btnKirim" form="formKeranjang" formaction="{{ route('pelanggan.pesan') }}">Ya, kirim pesanan</button>
               </div>
             @endif
           </div>
@@ -184,6 +184,28 @@
           tombol.closest("li").querySelector(".plg-angka").value = 0;
           formKeranjang.submit();
         });
+      });
+    }
+
+    // Ya, kirim pesanan: hanya klik pertama yang dikirim, supaya pesanan tidak masuk dua kali
+    const btnKirim = document.getElementById("btnKirim");
+    if (formKeranjang && btnKirim) {
+      let sedangKirim = false;
+
+      formKeranjang.addEventListener("submit", function (e) {
+        if (sedangKirim) {
+          e.preventDefault();
+          return;
+        }
+        sedangKirim = true;
+        btnKirim.textContent = "Mengirim...";
+      });
+
+      // Pelanggan menekan tombol kembali di HP: tombolnya bisa dipakai lagi
+      window.addEventListener("pageshow", function (e) {
+        if (!e.persisted) return;
+        sedangKirim = false;
+        btnKirim.textContent = "Ya, kirim pesanan";
       });
     }
 

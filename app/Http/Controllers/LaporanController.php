@@ -16,8 +16,10 @@ class LaporanController extends Controller
         ]);
 
         // pilihPeriode: kalau owner belum memilih, pakai bulan ini
-        $periode = $request->query('periode', now()->format('Y-m'));
-        $mulai   = Carbon::createFromFormat('Y-m', $periode)->startOfMonth();
+        $periode = $request->query('periode') ?: now()->format('Y-m');
+        // Tanggalnya ditulis "-01". Kalau tidak ditulis, Carbon memakai tanggal hari ini,
+        // jadi "2026-11" yang dibuka tanggal 31 dibaca 31 November lalu bergeser ke Desember
+        $mulai   = Carbon::createFromFormat('Y-m-d', $periode . '-01')->startOfMonth();
         $akhir   = $mulai->copy()->endOfMonth();
 
         // getPenjualanByPeriode: rincian per menu dari pesanan yang SUDAH DIBAYAR pada bulan itu.
