@@ -11,7 +11,7 @@
         <a href="{{ route('karyawan.beranda') }}" class="btn btn-lembut btn-auto"><i class="bi bi-arrow-clockwise"></i>Muat ulang</a>
       </div>
 
-      <!-- Pesan hasil bayar / tandai selesai / hapus pesanan -->
+      <!-- Pesan hasil bayar / tandai selesai / hapus / pulihkan pesanan -->
       @if (session('sukses'))
         <div class="notif tampil" id="notif">{{ session('sukses') }}</div>
       @endif
@@ -25,7 +25,6 @@
           <h3>Menunggu pembayaran</h3>
           <span class="tautan">{{ $menungguBayar->count() }} pesanan</span>
         </div>
-        <p class="bantuan">Pesanan yang tidak dibayar dalam {{ \App\Models\Pesanan::MENIT_GOSONG }} menit dibatalkan otomatis.</p>
         @include('karyawan.partials.tabel-pesanan', ['daftar' => $menungguBayar, 'jenis' => 'bayar'])
       </section>
 
@@ -37,6 +36,52 @@
         </div>
         @include('karyawan.partials.tabel-pesanan', ['daftar' => $diproses, 'jenis' => 'selesai'])
       </section>
+
+      <!-- ===== 3. Pesanan yang baru dibatalkan (hanya muncul kalau ada) ===== -->
+      @if ($baruDibatalkan->isNotEmpty())
+        <section class="panel jarak-panel">
+          <div class="judul-panel">
+            <h3>Baru dibatalkan</h3>
+            <span class="tautan">{{ $baruDibatalkan->count() }} pesanan</span>
+          </div>
+          <p class="bantuan">Kalau pelanggannya ternyata datang, klik Pulihkan. Pesanan di sini hilang setelah 1 jam.</p>
+          <table class="tabel">
+            <thead>
+              <tr>
+                <th>No. pesanan</th>
+                <th>Meja</th>
+                <th>Atas nama</th>
+                <th>Dibatalkan</th>
+                <th>Menu</th>
+                <th>Total</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach ($baruDibatalkan as $pesanan)
+                <tr>
+                  <td><b>#{{ $pesanan->id_pesanan }}</b></td>
+                  <td>{{ $pesanan->meja->nomor_meja }}</td>
+                  <td>{{ $pesanan->nama_pelanggan ?: '-' }}</td>
+                  <td>{{ $pesanan->updated_at->format('H:i') }}</td>
+                  <td>
+                    @foreach ($pesanan->detail as $detail)
+                      <div class="item-pesanan">{{ $detail->jumlah }}x {{ $detail->nama_menu }}</div>
+                    @endforeach
+                  </td>
+                  <td>Rp{{ number_format($pesanan->total, 0, ',', '.') }}</td>
+                  <td>
+                    <form method="POST" action="{{ route('karyawan.pesanan.pulihkan', $pesanan) }}">
+                      @csrf
+                      <button type="submit" class="btn-kecil"><i class="bi bi-arrow-counterclockwise"></i>Pulihkan</button>
+                    </form>
+                  </td>
+                </tr>
+              @endforeach
+            </tbody>
+          </table>
+        </section>
+      @endif
 @endsection
 
 @section('popup')
@@ -59,7 +104,7 @@
   <div class="overlay" id="popupHapusPesanan" role="dialog" aria-modal="true" aria-labelledby="judulHapusPesanan">
     <div class="modal">
       <h3 id="judulHapusPesanan">Hapus pesanan?</h3>
-      <p>Pesanan <b id="nomorHapusPesanan"></b> atas nama <b id="namaHapusPesanan"></b> belum dibayar dan akan dibatalkan. Ini tidak bisa dikembalikan.</p>
+      <p>Pesanan <b id="nomorHapusPesanan"></b> atas nama <b id="namaHapusPesanan"></b> belum dibayar dan akan dibatalkan. Kalau salah hapus, pesanan masih bisa dipulihkan selama 1 jam.</p>
       <div class="tombol">
         <button type="button" class="btn btn-lembut" id="btnBatalHapusPesanan">Batal</button>
         <form method="POST" id="formHapusPesanan" action="">

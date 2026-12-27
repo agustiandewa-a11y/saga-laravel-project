@@ -109,6 +109,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/pesanan/{pesanan}/bayar', [PembayaranController::class, 'store'])->name('karyawan.bayar.simpan');
         Route::post('/pesanan/{pesanan}/selesai', [PembayaranController::class, 'selesai'])->name('karyawan.selesai');
         Route::delete('/pesanan/{pesanan}', [PembayaranController::class, 'batalkan'])->name('karyawan.pesanan.hapus');
+        Route::post('/pesanan/{pesanan}/pulihkan', [PembayaranController::class, 'pulihkan'])->name('karyawan.pesanan.pulihkan');
 
         Route::get('/pesanan/{pesanan}/struk', [PembayaranController::class, 'cetakStruk'])->name('karyawan.struk');
 

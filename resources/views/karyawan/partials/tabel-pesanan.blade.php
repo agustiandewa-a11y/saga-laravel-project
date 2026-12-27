@@ -18,7 +18,13 @@
         <td><b>#{{ $pesanan->id_pesanan }}</b></td>
         <td>{{ $pesanan->meja->nomor_meja }}</td>
         <td>{{ $pesanan->nama_pelanggan ?: '-' }}</td>
-        <td>{{ $pesanan->waktu_pesan->format('H:i') }}</td>
+        <td>
+          {{ $pesanan->waktu_pesan->format('H:i') }}
+          @if ($jenis === 'bayar')
+            <!-- Lama menunggu, supaya karyawan bisa mengira-ngira apakah pemesannya masih datang -->
+            <br><small>({{ $pesanan->waktu_pesan->locale('id')->diffForHumans(null, true) }} lalu)</small>
+          @endif
+        </td>
         <td>
           @foreach ($pesanan->detail as $detail)
             <div class="item-pesanan">

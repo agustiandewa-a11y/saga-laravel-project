@@ -7,10 +7,10 @@
       @php
         // Tulisan dan warna label untuk setiap status pesanan
         $infoStatus = [
-          'menunggu pembayaran' => ['label' => 'Menunggu pembayaran', 'kelas' => 'metode tunai', 'pesan' => "Tunjukkan nomor pesanan #{$pesanan->id_pesanan} ke kasir, lalu bayar tunai atau QRIS sebelum pukul {$pesanan->batasBayar()->format('H.i')}. Lewat dari itu, pesanan dibatalkan otomatis."],
+          'menunggu pembayaran' => ['label' => 'Menunggu pembayaran', 'kelas' => 'metode tunai', 'pesan' => "Tunjukkan nomor pesanan #{$pesanan->id_pesanan} ke kasir, lalu bayar tunai atau QRIS."],
           'diproses'            => ['label' => 'Sedang dibuat',       'kelas' => 'status ada',   'pesan' => 'Pembayaran sudah diterima. Pesananmu sedang dibuat.'],
           'selesai'             => ['label' => 'Selesai',             'kelas' => 'status ada',   'pesan' => 'Pesanan sudah selesai. Selamat menikmati.'],
-          'dibatalkan'          => ['label' => 'Dibatalkan',          'kelas' => 'status habis', 'pesan' => 'Pesanan ini dibatalkan karena belum dibayar. Kalau masih mau, silakan pesan ulang.'],
+          'dibatalkan'          => ['label' => 'Dibatalkan',          'kelas' => 'status habis', 'pesan' => 'Pesanan ini dibatalkan karena belum dibayar. Kalau masih mau, minta kasir memulihkannya atau silakan pesan ulang.'],
         ][$pesanan->status];
       @endphp
 
