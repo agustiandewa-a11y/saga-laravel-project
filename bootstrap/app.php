@@ -17,6 +17,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'peran' => \App\Http\Middleware\CekPeran::class,
         ]);
 
+        // Setiap halaman dibuka: pesanan yang gosong dibatalkan dulu, baru halamannya diproses
+        $middleware->web(prepend: [
+            \App\Http\Middleware\BersihkanPesanan::class,
+        ]);
+
         // Kalau sudah login lalu membuka halaman login, arahkan ke halaman sesuai peran
         $middleware->redirectUsersTo(function (Request $request) {
             return $request->user()?->peran === 'owner'

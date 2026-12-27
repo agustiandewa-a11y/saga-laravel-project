@@ -56,9 +56,10 @@ class QrMejaController extends Controller
             // Baris meja dikunci dulu, supaya tidak ada pesanan baru yang masuk saat meja sedang dihapus
             Meja::whereKey($meja->id_meja)->lockForUpdate()->first();
 
-            // Masih ada pesanan yang belum dibayar atau masih dibuat: meja belum boleh dihapus
+            // Masih ada pesanan yang belum dibayar atau masih dibuat: meja belum boleh dihapus.
+            // Pesanan yang sudah selesai atau dibatalkan tidak menghalangi
             $masihDipakai = Pesanan::where('id_meja', $meja->id_meja)
-                ->where('status', '!=', 'selesai')
+                ->whereNotIn('status', ['selesai', 'dibatalkan'])
                 ->exists();
 
             if ($masihDipakai) {

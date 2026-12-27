@@ -33,11 +33,20 @@ class PembayaranController extends Controller
     // (sequence: pilihPesanan -> getRincianPembayaran -> tampilkanRincianDanMetodePembayaran)
     public function show(Pesanan $pesanan)
     {
+        // Pesanan yang gosong atau sudah dihapus tidak bisa dibayar
+        if ($pesanan->status === 'dibatalkan') {
+            return redirect()->route('karyawan.beranda')
+                ->with('gagal', "Pesanan #{$pesanan->id_pesanan} sudah dibatalkan. Minta pelanggan memesan ulang.");
+        }
+
         // Pesanan yang sudah dibayar tidak boleh dibayar lagi
         if ($pesanan->status !== 'menunggu pembayaran') {
             return redirect()->route('karyawan.beranda')
                 ->with('gagal', "Pesanan #{$pesanan->id_pesanan} sudah dibayar.");
         }
+
+        // Hitungan 15 menit dimulai lagi, supaya pesanan tidak gosong saat kasir sedang memproses bayarnya
+        $pesanan->touch();
 
         $pesanan->load(['meja', 'detail']);
 
@@ -68,6 +77,11 @@ class PembayaranController extends Controller
         $kembalian = DB::transaction(function () use ($pesanan, $data, $request) {
             // Kunci baris pesanan, supaya dua kasir tidak bisa membayar pesanan yang sama bersamaan
             $pesananTerkunci = Pesanan::whereKey($pesanan->id_pesanan)->lockForUpdate()->first();
+
+            // Alt: pesanan sudah gosong atau dihapus
+            if ($pesananTerkunci->status === 'dibatalkan') {
+                throw ValidationException::withMessages(['metode' => 'Pesanan ini sudah dibatalkan.']);
+            }
 
             // Alt: pesanan sudah dibayar
             if ($pesananTerkunci->status !== 'menunggu pembayaran') {
@@ -114,6 +128,25 @@ class PembayaranController extends Controller
         $pesan .= ' Klik "Cetak struk" di bagian Sedang diproses.';
 
         return redirect()->route('karyawan.beranda')->with('sukses', $pesan);
+    }
+
+    // ===== Hapus pesanan yang tidak jadi (hanya yang BELUM dibayar) =====
+    // Pesanannya tidak langsung hilang dari database: statusnya menjadi "dibatalkan",
+    // supaya pelanggan masih bisa melihat keterangannya. Datanya terhapus sendiri setelah 30 hari.
+    public function batalkan(Pesanan $pesanan)
+    {
+        // Syarat status ikut dicek di database, supaya pesanan yang baru saja dibayar kasir lain tidak ikut terhapus
+        $berhasil = Pesanan::whereKey($pesanan->id_pesanan)
+            ->where('status', 'menunggu pembayaran')
+            ->update(['status' => 'dibatalkan']);
+
+        if (! $berhasil) {
+            return redirect()->route('karyawan.beranda')
+                ->with('gagal', "Pesanan #{$pesanan->id_pesanan} tidak bisa dihapus karena sudah dibayar atau sudah dibatalkan.");
+        }
+
+        return redirect()->route('karyawan.beranda')
+            ->with('sukses', "Pesanan #{$pesanan->id_pesanan} berhasil dihapus.");
     }
 
     // ===== Cetak struk kasir dan struk waiter (dua lembar sekaligus) =====

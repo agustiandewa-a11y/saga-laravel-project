@@ -1,4 +1,5 @@
-@extends('layouts.pelanggan', ['langkah' => $langkah])
+{{-- Pesanan yang dibatalkan: tahapan di atas halaman tidak ditandai (langkah 0) --}}
+@extends('layouts.pelanggan', ['langkah' => $pesanan->status === 'dibatalkan' ? 0 : $langkah])
 
 @section('judul', 'Status pesanan')
 
@@ -6,9 +7,10 @@
       @php
         // Tulisan dan warna label untuk setiap status pesanan
         $infoStatus = [
-          'menunggu pembayaran' => ['label' => 'Menunggu pembayaran', 'kelas' => 'metode tunai', 'pesan' => "Tunjukkan nomor pesanan #{$pesanan->id_pesanan} ke kasir, lalu bayar tunai atau QRIS."],
+          'menunggu pembayaran' => ['label' => 'Menunggu pembayaran', 'kelas' => 'metode tunai', 'pesan' => "Tunjukkan nomor pesanan #{$pesanan->id_pesanan} ke kasir, lalu bayar tunai atau QRIS sebelum pukul {$pesanan->batasBayar()->format('H.i')}. Lewat dari itu, pesanan dibatalkan otomatis."],
           'diproses'            => ['label' => 'Sedang dibuat',       'kelas' => 'status ada',   'pesan' => 'Pembayaran sudah diterima. Pesananmu sedang dibuat.'],
           'selesai'             => ['label' => 'Selesai',             'kelas' => 'status ada',   'pesan' => 'Pesanan sudah selesai. Selamat menikmati.'],
+          'dibatalkan'          => ['label' => 'Dibatalkan',          'kelas' => 'status habis', 'pesan' => 'Pesanan ini dibatalkan karena belum dibayar. Kalau masih mau, silakan pesan ulang.'],
         ][$pesanan->status];
       @endphp
 
@@ -62,9 +64,11 @@
       @endif
 
       <!-- Status diubah oleh kasir, jadi pelanggan cukup memuat ulang halaman ini -->
-      <a href="{{ route('pelanggan.status', $pesanan) }}" class="btn btn-lembut plg-lebar">
-        <i class="bi bi-arrow-clockwise"></i>Cek status terbaru
-      </a>
+      @if ($pesanan->status !== 'dibatalkan')
+        <a href="{{ route('pelanggan.status', $pesanan) }}" class="btn btn-lembut plg-lebar">
+          <i class="bi bi-arrow-clockwise"></i>Cek status terbaru
+        </a>
+      @endif
 
       <a href="{{ route('pelanggan.riwayat') }}" class="plg-tautan"><i class="bi bi-clock-history"></i>Riwayat pesanan</a>
       @if (session('meja'))

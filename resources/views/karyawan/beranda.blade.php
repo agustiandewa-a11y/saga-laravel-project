@@ -11,7 +11,7 @@
         <a href="{{ route('karyawan.beranda') }}" class="btn btn-lembut btn-auto"><i class="bi bi-arrow-clockwise"></i>Muat ulang</a>
       </div>
 
-      <!-- Pesan hasil bayar / tandai selesai -->
+      <!-- Pesan hasil bayar / tandai selesai / hapus pesanan -->
       @if (session('sukses'))
         <div class="notif tampil" id="notif">{{ session('sukses') }}</div>
       @endif
@@ -25,6 +25,7 @@
           <h3>Menunggu pembayaran</h3>
           <span class="tautan">{{ $menungguBayar->count() }} pesanan</span>
         </div>
+        <p class="bantuan">Pesanan yang tidak dibayar dalam {{ \App\Models\Pesanan::MENIT_GOSONG }} menit dibatalkan otomatis.</p>
         @include('karyawan.partials.tabel-pesanan', ['daftar' => $menungguBayar, 'jenis' => 'bayar'])
       </section>
 
@@ -53,6 +54,22 @@
       </div>
     </div>
   </div>
+
+  <!-- ===== Pop up konfirmasi hapus pesanan yang belum dibayar ===== -->
+  <div class="overlay" id="popupHapusPesanan" role="dialog" aria-modal="true" aria-labelledby="judulHapusPesanan">
+    <div class="modal">
+      <h3 id="judulHapusPesanan">Hapus pesanan?</h3>
+      <p>Pesanan <b id="nomorHapusPesanan"></b> atas nama <b id="namaHapusPesanan"></b> belum dibayar dan akan dibatalkan. Ini tidak bisa dikembalikan.</p>
+      <div class="tombol">
+        <button type="button" class="btn btn-lembut" id="btnBatalHapusPesanan">Batal</button>
+        <form method="POST" id="formHapusPesanan" action="">
+          @csrf
+          @method('DELETE')
+          <button type="submit" class="btn btn-merah">Ya, hapus</button>
+        </form>
+      </div>
+    </div>
+  </div>
 @endsection
 
 @section('script')
@@ -70,6 +87,21 @@
 
     document.getElementById("btnBatalSelesai").addEventListener("click", function () {
       popupSelesai.classList.remove("tampil");
+    });
+
+    // Tombol "Hapus" pada pesanan yang belum dibayar: isi alamat formulir lalu buka pop up
+    const popupHapusPesanan = document.getElementById("popupHapusPesanan");
+    document.querySelectorAll(".btn-hapus-pesanan").forEach(function (tombol) {
+      tombol.addEventListener("click", function () {
+        document.getElementById("formHapusPesanan").action = tombol.dataset.url;
+        document.getElementById("nomorHapusPesanan").textContent = "#" + tombol.dataset.nomor;
+        document.getElementById("namaHapusPesanan").textContent = tombol.dataset.nama;
+        popupHapusPesanan.classList.add("tampil");
+      });
+    });
+
+    document.getElementById("btnBatalHapusPesanan").addEventListener("click", function () {
+      popupHapusPesanan.classList.remove("tampil");
     });
 
     // Muat ulang halaman setiap 30 detik supaya pesanan baru langsung terlihat,

@@ -1,5 +1,5 @@
 {{-- Tabel pesanan untuk halaman karyawan.
-     $daftar = kumpulan pesanan, $jenis = 'bayar' (tombol Proses bayar) atau 'selesai' (tombol Cetak struk + Tandai selesai) --}}
+     $daftar = kumpulan pesanan, $jenis = 'bayar' (tombol Proses bayar + Hapus) atau 'selesai' (tombol Cetak struk + Tandai selesai) --}}
 <table class="tabel">
   <thead>
     <tr>
@@ -32,7 +32,13 @@
         <td>Rp{{ number_format($pesanan->total, 0, ',', '.') }}</td>
         <td>
           @if ($jenis === 'bayar')
-            <a href="{{ route('karyawan.bayar', $pesanan) }}" class="btn-kecil"><i class="bi bi-cash-coin"></i>Proses bayar</a>
+            <div class="aksi-pesanan">
+              <a href="{{ route('karyawan.bayar', $pesanan) }}" class="btn-kecil"><i class="bi bi-cash-coin"></i>Proses bayar</a>
+              <button type="button" class="btn-kecil hapus btn-hapus-pesanan"
+                data-url="{{ route('karyawan.pesanan.hapus', $pesanan) }}"
+                data-nomor="{{ $pesanan->id_pesanan }}"
+                data-nama="{{ $pesanan->nama_pelanggan ?: '-' }}"><i class="bi bi-trash"></i>Hapus</button>
+            </div>
           @else
             <div class="aksi-pesanan">
               <a href="{{ route('karyawan.struk', $pesanan) }}" class="btn-kecil"><i class="bi bi-printer"></i>Cetak struk</a>

@@ -26,8 +26,8 @@ class DashboardController extends Controller
             'jumlahTunai'   => (int) ($pemasukan['tunai']->jumlah ?? 0),
             'qris'          => (float) ($pemasukan['QRIS']->nilai ?? 0),
             'jumlahQris'    => (int) ($pemasukan['QRIS']->jumlah ?? 0),
-            // Semua pesanan yang masuk hari ini, termasuk yang belum dibayar
-            'jumlahPesanan' => Pesanan::whereDate('waktu_pesan', today())->count(),
+            // Semua pesanan yang masuk hari ini, termasuk yang belum dibayar (yang dibatalkan tidak dihitung)
+            'jumlahPesanan' => Pesanan::whereDate('waktu_pesan', today())->where('status', '!=', 'dibatalkan')->count(),
             'menungguBayar' => Pesanan::whereDate('waktu_pesan', today())->where('status', 'menunggu pembayaran')->count(),
         ];
         $ringkasan['totalPenjualan'] = $ringkasan['tunai'] + $ringkasan['qris'];
