@@ -2979,3 +2979,42 @@ html:has(.plg) {
   font-weight: 600;
   cursor: pointer;
 }
+/* ===== TABEL DI HP: digeser ke samping di dalam kotaknya (owner dan karyawan) ===== */
+@media screen and (max-width: 860px) {
+  .panel {
+    min-width: 0;
+  }
+
+  .tabel,
+  .tabel-detail {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tabel th {
+    white-space: nowrap;
+  }
+}
+
+/* ===== STOK DI DASHBOARD: Menipis kuning, Habis merah (sama dengan Kelola Stok) ===== */
+.stok li.menipis .batang i {
+  background: #e0a030;
+}
+
+.stok li.menipis .baris-stok b::after {
+  color: #9a6100;
+  background: #fdf0d5;
+}
+
+.stok li.stok-habis .baris-stok b::after {
+  content: "Habis";
+  margin-left: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--merah);
+  background: var(--merah-muda);
+  padding: 2px 8px;
+  border-radius: 999px;
+}

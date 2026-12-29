@@ -44,7 +44,7 @@
       </section>
 
       <div class="dua-kolom">
-        <!-- ===== Stok bahan baku: yang menipis ditandai merah ===== -->
+        <!-- ===== Stok bahan baku: menipis kuning, habis merah ===== -->
         <section class="panel">
           <div class="judul-panel">
             <h3>Stok bahan baku</h3>
@@ -53,7 +53,7 @@
           <ul class="stok">
             @forelse ($daftarStok as $stok)
               @php $persen = $stok->batas_minimum > 0 ? min(100, $stok->jumlah / ($stok->batas_minimum * 3) * 100) : 100; @endphp
-              <li class="{{ $stok->menipis() ? 'menipis' : '' }}">
+              <li class="{{ $stok->jumlah <= 0 ? 'stok-habis' : ($stok->menipis() ? 'menipis' : '') }}">
                 <div class="baris-stok">
                   <b>{{ $stok->nama_bahan }}</b>
                   <span>{{ \App\Models\Stok::angka($stok->jumlah) }} {{ $stok->satuan }} &nbsp;/&nbsp; min {{ \App\Models\Stok::angka($stok->batas_minimum) }} {{ $stok->satuan }}</span>
