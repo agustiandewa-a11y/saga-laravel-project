@@ -182,6 +182,8 @@ class LupaSandiController extends Controller
 
         // Dari halaman Ubah Kata Sandi: tetap login, kembali ke halaman itu
         if ($asal === 'dalam' && Auth::check()) {
+            // Pakai data owner yang sandinya sudah baru, supaya perangkat ini tidak ikut dikeluarkan
+            Auth::setUser($user);
             $request->session()->regenerate();
             return redirect()->route('owner.sandi')->with('sukses', 'Kata sandi berhasil diganti.');
         }

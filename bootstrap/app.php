@@ -17,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'peran' => \App\Http\Middleware\CekPeran::class,
         ]);
 
+        // Setelah kata sandi diganti, perangkat lain yang masih login dengan sandi lama otomatis keluar
+        $middleware->authenticateSessions();
+
         // Kalau sudah login lalu membuka halaman login, arahkan ke halaman sesuai peran
         $middleware->redirectUsersTo(function (Request $request) {
             return $request->user()?->peran === 'owner'
