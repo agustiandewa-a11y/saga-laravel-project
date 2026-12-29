@@ -110,7 +110,7 @@
               </tr>
             </thead>
             <tbody>
-                @forelse ($halamanKategori as $kategori)
+              @forelse ($halamanKategori as $kategori)
                 <tr>
                   <td>{{ $halamanKategori->firstItem() + $loop->index }}</td>
                   <td><b>{{ $kategori->nama_kategori }}</b></td>
@@ -123,7 +123,11 @@
                       data-url="{{ route('owner.kategori.update', $kategori) }}"
                       data-id="{{ $kategori->id_kategori }}"
                       data-nama="{{ $kategori->nama_kategori }}"
-                      data-status="{{ $kategori->status }}"><i class="bi bi-pencil"></i>Edit</button>
+                      data-status="{{ $kategori->status }}"
+                      data-manis="{{ $kategori->pilihan_manis ? '1' : '0' }}"
+                      data-es="{{ $kategori->pilihan_es ? '1' : '0' }}"
+                      data-tambahan="{{ $kategori->pilihan_tambahan ? '1' : '0' }}"
+                      data-kunci="{{ $kategori->adalahTambahan() ? '1' : '0' }}"><i class="bi bi-pencil"></i>Edit</button>
                   </td>
                 </tr>
               @empty
@@ -145,6 +149,9 @@
     $sedangEdit         = old('id_edit') !== null && old('id_edit') !== '';
     $sedangEditKategori = old('id_edit_kategori') !== null && old('id_edit_kategori') !== '';
     $errorKategori      = $errors->kategori->any();
+    // Kategori Add Ons: namanya dikunci dan tidak punya pilihan pop up sendiri
+    $kategoriKunci      = $sedangEditKategori
+        && (bool) $daftarKategori->firstWhere('id_kategori', (int) old('id_edit_kategori'))?->adalahTambahan();
   @endphp
 
   <!-- ===== Pop up formulir tambah / edit menu ===== -->
@@ -262,6 +269,16 @@
           <label for="inputNamaKategori">Nama kategori</label>
           <input type="text" name="nama_kategori" id="inputNamaKategori" class="input" maxlength="100" required
             value="{{ old('nama_kategori') }}" placeholder="contoh: Makanan">
+          <p class="bantuan" id="infoNamaKunci" @if (! $kategoriKunci) hidden @endif>Nama kategori ini tidak bisa diganti, karena isinya dipakai sebagai tambahan di pop up pesanan.</p>
+        </div>
+
+        <!-- Pilihan yang muncul di pop up saat pelanggan memesan menu dari kategori ini -->
+        <div class="field" id="fieldPilihanKategori" @if ($kategoriKunci) hidden @endif>
+          <label>Pilihan saat pelanggan memesan</label>
+          <label class="cek-mojoo"><input type="checkbox" name="pilihan_manis" id="cekManis" value="1" @checked(old('pilihan_manis'))>&nbsp; Tingkat kemanisan</label>
+          <label class="cek-mojoo"><input type="checkbox" name="pilihan_es" id="cekEs" value="1" @checked(old('pilihan_es'))>&nbsp; Es batu</label>
+          <label class="cek-mojoo"><input type="checkbox" name="pilihan_tambahan" id="cekTambahan" value="1" @checked(old('pilihan_tambahan'))>&nbsp; Tambahan (Extra Shot)</label>
+          <p class="bantuan">Kosongkan semua untuk makanan atau menu tanpa pilihan. Catatan dan jumlah selalu ada.</p>
         </div>
 
         <!-- Status hanya muncul saat Edit kategori. Kategori baru selalu ditampilkan. -->
@@ -475,6 +492,16 @@
     const fieldStatusKategori = document.getElementById("fieldStatusKategori");
     const inputStatusKategori = document.getElementById("inputStatusKategori");
 
+    // Isi tiga centang pilihan, dan kunci nama kalau kategorinya Add Ons
+    function aturPilihanKategori(manis, es, tambahan, kunci) {
+      document.getElementById("cekManis").checked    = manis;
+      document.getElementById("cekEs").checked       = es;
+      document.getElementById("cekTambahan").checked = tambahan;
+      document.getElementById("inputNamaKategori").readOnly  = kunci;
+      document.getElementById("infoNamaKunci").hidden        = !kunci;
+      document.getElementById("fieldPilihanKategori").hidden = kunci;
+    }
+
     // Tambah kategori: isian status disembunyikan, kategori baru otomatis ditampilkan
     const btnTambahKategori = document.getElementById("btnTambahKategori");
     if (btnTambahKategori) {
@@ -485,13 +512,14 @@
         document.getElementById("inputNamaKategori").value = "";
         inputStatusKategori.value  = "ditampilkan";
         fieldStatusKategori.hidden = true;
+        aturPilihanKategori(false, false, false, false);
         document.getElementById("judulKategori").textContent = "Tambah kategori";
         hapusPesanLama();
         popupKategori.classList.add("tampil");
       });
     }
 
-    // Edit kategori: nama dan status diisi sesuai kategori yang dipilih
+    // Edit kategori: nama, status, dan pilihan diisi sesuai kategori yang dipilih
     document.querySelectorAll(".btn-edit-kategori").forEach(function (tombol) {
       tombol.addEventListener("click", function () {
         formKategori.action = tombol.dataset.url;
@@ -500,6 +528,7 @@
         document.getElementById("inputNamaKategori").value = tombol.dataset.nama;
         inputStatusKategori.value  = tombol.dataset.status;
         fieldStatusKategori.hidden = false;
+        aturPilihanKategori(tombol.dataset.manis === "1", tombol.dataset.es === "1", tombol.dataset.tambahan === "1", tombol.dataset.kunci === "1");
         document.getElementById("judulKategori").textContent = "Edit kategori";
         hapusPesanLama();
         popupKategori.classList.add("tampil");

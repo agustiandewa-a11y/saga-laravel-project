@@ -33,49 +33,42 @@ class Menu extends Model
         'es'    => ['judul' => 'Es batu',           'isi' => ['Less Ice', 'Normal Ice', 'No Ice'], 'awal' => 'Normal Ice'],
     ];
 
-    // Pilihan yang muncul untuk setiap kategori. Kategori yang tidak ditulis di sini
-    // (Manual Brew, Kopi 1 Liter, Lainnya) hanya punya catatan dan jumlah.
-    // Pilihan suhu tidak ditulis di sini, karena mengikuti nama menu yang bertanda (Ice/Hot)
-    private const PILIHAN_KATEGORI = [
-        'Signature'      => ['manis', 'es', 'tambahan'],
-        'Espresso Based' => ['manis', 'es', 'tambahan'],
-        'Non Coffee'     => ['manis', 'es'],
-        'Mocktails'      => ['manis', 'es'],
-    ];
-
     // Relasi: setiap menu MILIK satu kategori
     public function kategori(): BelongsTo
     {
         return $this->belongsTo(Kategori::class, 'id_kategori', 'id_kategori');
     }
 
-    // Kelompok pilihan yang berlaku untuk menu ini, contoh: ['suhu', 'manis', 'es']
+    // Kelompok pilihan yang berlaku untuk menu ini, contoh: ['suhu', 'manis', 'es'].
+    // Kemanisan dan es mengikuti centang di kategorinya (diatur owner di Kelola Menu, tab Kategori).
+    // Suhu mengikuti nama menu yang bertanda (Ice/Hot)
     public function kelompokPilihan(): array
     {
-        $kelompok = array_diff($this->aturanKategori(), ['tambahan']);
+        $kelompok = [];
 
         if (str_contains($this->nama_menu, 'Ice/Hot')) {
-            array_unshift($kelompok, 'suhu');
+            $kelompok[] = 'suhu';
+        }
+        if ($this->kategori?->pilihan_manis) {
+            $kelompok[] = 'manis';
+        }
+        if ($this->kategori?->pilihan_es) {
+            $kelompok[] = 'es';
         }
 
-        return array_values($kelompok);
+        return $kelompok;
     }
 
     // Apakah menu ini boleh diberi tambahan (Extra Shot)?
     public function bolehTambahan(): bool
     {
-        return in_array('tambahan', $this->aturanKategori(), true);
+        return (bool) $this->kategori?->pilihan_tambahan;
     }
 
     // Apakah menu ini sendiri adalah tambahan (ada di kategori Add Ons)?
     public function adalahTambahan(): bool
     {
-        return $this->kategori?->nama_kategori === self::KATEGORI_TAMBAHAN;
-    }
-
-    private function aturanKategori(): array
-    {
-        return self::PILIHAN_KATEGORI[$this->kategori?->nama_kategori] ?? [];
+        return (bool) $this->kategori?->adalahTambahan();
     }
 
     // Alamat foto menu untuk ditampilkan di halaman:

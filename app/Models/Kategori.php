@@ -18,12 +18,29 @@ class Kategori extends Model
     protected $fillable = [
         'nama_kategori',
         'status',
+        'pilihan_manis',
+        'pilihan_es',
+        'pilihan_tambahan',
+    ];
+
+    // Kolom centang dibaca sebagai true / false
+    protected $casts = [
+        'pilihan_manis'    => 'boolean',
+        'pilihan_es'       => 'boolean',
+        'pilihan_tambahan' => 'boolean',
     ];
 
     // Relasi: satu kategori punya BANYAK menu
     public function menu(): HasMany
     {
         return $this->hasMany(Menu::class, 'id_kategori', 'id_kategori');
+    }
+
+    // Apakah ini kategori Add Ons? Isinya bukan menu sendiri, melainkan tambahan di pop up.
+    // Namanya tidak boleh diganti, karena program mengenali kategori ini dari namanya
+    public function adalahTambahan(): bool
+    {
+        return $this->nama_kategori === Menu::KATEGORI_TAMBAHAN;
     }
 
     // Penyaring: hanya kategori yang ditampilkan ke pelanggan

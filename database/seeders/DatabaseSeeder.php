@@ -43,21 +43,28 @@ class DatabaseSeeder extends Seeder
             'Lainnya',
         ];
 
+        // Pilihan yang muncul di pop up pelanggan (bisa diubah owner di Kelola Menu, tab Kategori)
+        $punyaManisDanEs = ['Signature', 'Espresso Based', 'Non Coffee', 'Mocktails'];
+        $punyaTambahan   = ['Signature', 'Espresso Based'];
+
         // Kamus nama kategori -> nomor id, contoh: ['Signature' => 1, 'Espresso Based' => 2, ...]
         $idKategori = [];
 
         foreach ($daftarKategori as $namaKategori) {
             $idKategori[$namaKategori] = DB::table('kategori')->insertGetId([
-                'nama_kategori' => $namaKategori,
-                'created_at'    => $sekarang,
-                'updated_at'    => $sekarang,
+                'nama_kategori'    => $namaKategori,
+                'pilihan_manis'    => in_array($namaKategori, $punyaManisDanEs),
+                'pilihan_es'       => in_array($namaKategori, $punyaManisDanEs),
+                'pilihan_tambahan' => in_array($namaKategori, $punyaTambahan),
+                'created_at'       => $sekarang,
+                'updated_at'       => $sekarang,
             ], 'id_kategori');
         }
 
         // ===== 4. Menu asli Cafe Saga =====
         // Harga dasar SEMENTARA diperkirakan 80% dari harga jual,
         // karena data modal belum ada. Ganti setelah data harga dasar didapat.
-        // Pilihan Ice/Hot ditulis pelanggan di catatan pesanan.
+        // Nama yang memuat (Ice/Hot) otomatis punya pilihan suhu di pop up pelanggan.
         $daftarMenu = [
             // [nama menu, kategori, harga jual]
             ['Kopi Saga',            'Signature',      25000],

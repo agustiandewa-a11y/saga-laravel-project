@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Kategori;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class KategoriController extends Controller
 {
@@ -20,7 +21,7 @@ class KategoriController extends Controller
         $kategori = Kategori::create([
             'nama_kategori' => $data['nama_kategori'],
             'status'        => 'ditampilkan',
-        ]);
+        ] + $this->centangPilihan($request));
 
         // Kalau dikirim dari tombol + (JavaScript), kirim balik data kategori yang baru
         if ($request->expectsJson()) {
@@ -35,10 +36,17 @@ class KategoriController extends Controller
             ->with('sukses', 'Kategori berhasil ditambahkan.');
     }
 
-    // ===== UPDATE: ganti nama dan status kategori =====
+    // ===== UPDATE: ganti nama, status, dan pilihan pop up kategori =====
     public function update(Request $request, Kategori $kategori)
     {
         $data = $this->validasi($request, $kategori->id_kategori);
+
+        // Nama Add Ons dikunci: program mengenali kategori tambahan dari namanya
+        if ($kategori->adalahTambahan() && $data['nama_kategori'] !== $kategori->nama_kategori) {
+            throw ValidationException::withMessages([
+                'nama_kategori' => "Nama kategori {$kategori->nama_kategori} tidak bisa diganti, karena dipakai untuk tambahan di pop up pesanan.",
+            ])->errorBag('kategori');
+        }
 
         // Kalau status tidak dikirim, status lama dipertahankan
         $statusBaru = $data['status_kategori'] ?? $kategori->status;
@@ -46,7 +54,8 @@ class KategoriController extends Controller
         $kategori->update([
             'nama_kategori' => $data['nama_kategori'],
             'status'        => $statusBaru,
-        ]);
+            // Isi Add Ons bukan menu, jadi tidak punya pilihan sendiri
+        ] + ($kategori->adalahTambahan() ? [] : $this->centangPilihan($request)));
 
         $pesan = $statusBaru === 'disembunyikan'
             ? "Kategori {$kategori->nama_kategori} disembunyikan. Semua menunya tidak tampil di halaman pelanggan."
@@ -60,6 +69,16 @@ class KategoriController extends Controller
     // Catatan: fungsi hapus kategori sengaja tidak ada.
     // Kategori yang tidak dijual lagi cukup disembunyikan, supaya riwayat
     // pesanan, struk, dan laporan keuangan yang memakai menunya tetap utuh.
+
+    // Baca tiga centang di formulir. Centang yang kosong tidak dikirim browser, jadi dibaca false
+    private function centangPilihan(Request $request): array
+    {
+        return [
+            'pilihan_manis'    => $request->boolean('pilihan_manis'),
+            'pilihan_es'       => $request->boolean('pilihan_es'),
+            'pilihan_tambahan' => $request->boolean('pilihan_tambahan'),
+        ];
+    }
 
     // Aturan pengecekan isian kategori (error disimpan di "kantong" kategori,
     // supaya tidak tertukar dengan error formulir menu)

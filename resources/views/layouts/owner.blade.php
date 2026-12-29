@@ -19,7 +19,7 @@
         <img src="{{ asset('Aset/logo-saga.png') }}" alt="Logo Cafe Saga">
         <div><b>Cafe Saga</b><span>Owner</span></div>
       </div>
-            <nav class="nav">
+      <nav class="nav">
         <a href="{{ route('owner.dashboard') }}" class="{{ request()->routeIs('owner.dashboard') ? 'aktif' : '' }}"><i class="bi bi-grid"></i>Dashboard</a>
         <a href="{{ route('owner.transaksi') }}" class="{{ request()->routeIs('owner.transaksi') ? 'aktif' : '' }}"><i class="bi bi-receipt"></i>Daftar Transaksi</a>
         <a href="{{ route('owner.laporan') }}" class="{{ request()->routeIs('owner.laporan') ? 'aktif' : '' }}"><i class="bi bi-bar-chart"></i>Laporan Keuangan</a>
@@ -66,6 +66,26 @@
     });
     document.getElementById("btnBatalLogout").addEventListener("click", function () {
       popupLogout.classList.remove("tampil");
+    });
+
+    // Pengaman klik dobel: setiap formulir hanya bisa dikirim satu kali,
+    // supaya data (misalnya stok masuk) tidak tercatat dua kali
+    document.addEventListener("submit", function (e) {
+      const formulir = e.target;
+      if (e.defaultPrevented || formulir.method !== "post") return;
+
+      if (formulir.dataset.terkirim === "1") {
+        e.preventDefault();      // sudah dikirim, klik berikutnya diabaikan
+        return;
+      }
+      formulir.dataset.terkirim = "1";
+    });
+
+    // Kalau halaman dibuka lagi lewat tombol Kembali di browser, formulir bisa dipakai lagi
+    window.addEventListener("pageshow", function () {
+      document.querySelectorAll("form").forEach(function (formulir) {
+        delete formulir.dataset.terkirim;
+      });
     });
   </script>
 

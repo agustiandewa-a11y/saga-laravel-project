@@ -21,8 +21,8 @@
       </div>
       <nav class="nav">
         <a href="{{ route('karyawan.beranda') }}" class="{{ request()->routeIs('karyawan.beranda', 'karyawan.bayar*') ? 'aktif' : '' }}"><i class="bi bi-receipt"></i>Pesanan Masuk</a>
-                <a href="{{ route('karyawan.stok.keluar') }}" class="{{ request()->routeIs('karyawan.stok.*') ? 'aktif' : '' }}"><i class="bi bi-box-arrow-up"></i>Catat Stok Keluar</a>
-                <a href="{{ route('karyawan.riwayat') }}" class="{{ request()->routeIs('karyawan.riwayat') ? 'aktif' : '' }}"><i class="bi bi-clock-history"></i>Riwayat Transaksi</a>
+        <a href="{{ route('karyawan.stok.keluar') }}" class="{{ request()->routeIs('karyawan.stok.*') ? 'aktif' : '' }}"><i class="bi bi-box-arrow-up"></i>Catat Stok Keluar</a>
+        <a href="{{ route('karyawan.riwayat') }}" class="{{ request()->routeIs('karyawan.riwayat') ? 'aktif' : '' }}"><i class="bi bi-clock-history"></i>Riwayat Transaksi</a>
         <div class="pisah"></div>
         <a href="#" id="btnLogout"><i class="bi bi-box-arrow-left"></i>Logout</a>
       </nav>
@@ -61,6 +61,26 @@
     });
     document.getElementById("btnBatalLogout").addEventListener("click", function () {
       popupLogout.classList.remove("tampil");
+    });
+
+    // Pengaman klik dobel: setiap formulir hanya bisa dikirim satu kali,
+    // supaya data (misalnya stok keluar) tidak tercatat dua kali
+    document.addEventListener("submit", function (e) {
+      const formulir = e.target;
+      if (e.defaultPrevented || formulir.method !== "post") return;
+
+      if (formulir.dataset.terkirim === "1") {
+        e.preventDefault();      // sudah dikirim, klik berikutnya diabaikan
+        return;
+      }
+      formulir.dataset.terkirim = "1";
+    });
+
+    // Kalau halaman dibuka lagi lewat tombol Kembali di browser, formulir bisa dipakai lagi
+    window.addEventListener("pageshow", function () {
+      document.querySelectorAll("form").forEach(function (formulir) {
+        delete formulir.dataset.terkirim;
+      });
     });
   </script>
 
