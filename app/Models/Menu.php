@@ -30,7 +30,7 @@ class Menu extends Model
     public const PILIHAN = [
         'suhu'  => ['judul' => 'Suhu',              'isi' => ['Ice', 'Hot'], 'awal' => 'Ice'],
         'manis' => ['judul' => 'Tingkat kemanisan', 'isi' => ['Less Sweet', 'Normal Sweet', 'Extra Sweet', 'No Sweet'], 'awal' => 'Normal Sweet'],
-        'es'    => ['judul' => 'Es batu',           'isi' => ['Less Ice', 'Normal Ice', 'No Ice'], 'awal' => 'Normal Ice'],
+        'es'    => ['judul' => 'Es batu',           'isi' => ['Less Ice', 'Normal Ice'], 'awal' => 'Normal Ice'],
     ];
 
     // Relasi: setiap menu MILIK satu kategori

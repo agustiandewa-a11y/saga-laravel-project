@@ -1,0 +1,60 @@
+/* =========================================================
+   STRUK CETAK (kasir dan waiter)
+   Dipisah dari style.css karena ukurannya kertas printer 58 mm
+   ========================================================= */
+
+/* Ukuran kertas printer kasir 58 mm */
+@page { size: 58mm auto; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #e9e9e9; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 1.35; color: #000; }
+
+/* Tombol di layar, tidak ikut tercetak */
+.aksi-layar { text-align: center; padding: 14px; }
+.aksi-layar button, .aksi-layar a {
+  display: inline-block; margin: 0 4px; padding: 8px 14px; border: 1px solid #123821; border-radius: 8px;
+  background: #fff; color: #123821; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+}
+.aksi-layar button { background: #123821; color: #fff; }
+
+.struk { width: 58mm; margin: 0 auto 14px; padding: 4mm 4mm; background: #fff; }
+.kepala { text-align: center; }
+.kepala b { display: block; font-size: 16px; }
+
+/* Garis tebal memisahkan bagian utama, garis putus-putus memisahkan isi */
+.garis { border-top: 1px dashed #000; margin: 8px 0; }
+.garis-tebal { border-top: 2px solid #000; margin: 8px 0; }
+
+/* Dua tulisan dalam satu baris: yang kanan rata kanan dan tidak terpotong */
+.baris { display: flex; justify-content: space-between; gap: 8px; }
+.baris span + span, .baris b + b { text-align: right; white-space: nowrap; }
+
+/* Identitas pesanan: meja dan nama paling besar, karena paling sering dicari */
+.meja { font-size: 20px; font-weight: bold; }
+.nama { font-size: 15px; font-weight: bold; word-break: break-word; }
+.nama small { font-size: 12px; font-weight: normal; }
+.kecil { font-size: 11px; }
+
+/* Satu menu = satu kelompok, diberi jarak supaya tidak menyatu dengan menu berikutnya */
+.item { margin-bottom: 9px; break-inside: avoid; }
+.item:last-child { margin-bottom: 0; }
+.item .baris { font-size: 13px; font-weight: bold; }
+.item .rincian { padding-left: 12px; word-break: break-word; }
+.item .baris.tambahan { padding-left: 12px; font-size: 12px; font-weight: normal; }
+.item .catatan { font-weight: bold; }
+
+.total { font-size: 17px; font-weight: bold; }
+
+/* Khusus struk waiter: nomor meja dan menu dibuat lebih besar */
+.waiter .meja { font-size: 30px; line-height: 1.1; text-align: center; }
+.waiter .nama { font-size: 18px; text-align: center; }
+.waiter .item .baris { font-size: 15px; }
+.waiter .item .rincian { font-size: 13px; }
+
+/* Struk kasir dan struk waiter dicetak sebagai dua lembar terpisah */
+.potong { break-after: page; page-break-after: always; }
+
+@media print {
+  body { background: #fff; }
+  .aksi-layar { display: none; }
+  .struk { margin: 0; }
+}
